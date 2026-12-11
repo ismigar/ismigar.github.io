@@ -294,11 +294,12 @@ export async function syncGitHub(env: Env): Promise<void> {
       }
     }
     await env.DB.batch(statements);
+    const tokenName = env.GITHUB_REPO === 'TracaCAD' ? 'TRACACAD_GITHUB_TOKEN' : 'GITHUB_TOKEN';
     await recordSync(
       env,
       'github',
       trafficAvailable ? 'healthy' : 'degraded',
-      trafficAvailable ? '' : 'Public metrics synced; GITHUB_TOKEN is required for traffic',
+      trafficAvailable ? '' : `Public metrics synced; a valid ${tokenName} is required for traffic`,
     );
   } catch (error) {
     await recordSync(env, 'github', 'error', error instanceof Error ? error.message : String(error));

@@ -126,8 +126,9 @@ The private Traca CAD shell at `https://ismigar.github.io/tracacad/dashboard/`
 uses the same dashboard and GitHub sign-in. Its API lives under
 `/tracacad/api/` on the existing Worker and uses a separate D1 binding,
 `TRACACAD_DB`. The Worker reads issues, pull requests, releases and repository
-metrics from `ismigar/TracaCAD`. A token with repository traffic access is
-required for the traffic metrics. The first release counters establish the
+metrics from `ismigar/TracaCAD`. The optional Worker secret `TRACACAD_GITHUB_TOKEN` must have repository
+traffic access to collect traffic metrics. The public GitHub metrics work
+without that secret. The first release counters establish the
 baseline for subsequent daily changes.
 
 Deploy with a D1 database named `tracacad-growth`. Add it to the Worker

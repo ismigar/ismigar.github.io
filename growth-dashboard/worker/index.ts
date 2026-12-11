@@ -36,6 +36,7 @@ function tracaCadEnvironment(env: Env): Env | null {
     ...env,
     DB: env.TRACACAD_DB,
     GITHUB_REPO: 'TracaCAD',
+    GITHUB_TOKEN: env.TRACACAD_GITHUB_TOKEN,
     DASHBOARD_START_DATE: '2026-12-09',
     DASHBOARD_PUBLIC_URL: TRACACAD_DASHBOARD_URL,
   };

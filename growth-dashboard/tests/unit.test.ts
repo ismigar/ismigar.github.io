@@ -389,6 +389,40 @@ describe('dashboard authentication', () => {
     expect(marketplace.status).toBe(404);
   });
 
+  it('synchronizes public Traca CAD metrics without the Gnosi GitHub token', async () => {
+    const db = {
+      prepare: () => ({
+        bind: () => ({ run: async () => ({}) }),
+      }),
+      batch: vi.fn(async () => []),
+    };
+    const upstream = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      const path = new URL(String(url)).pathname;
+      expect(path).toMatch(/^\/repos\/ismigar\/TracaCAD(?:\/|$)/);
+      expect(new Headers(init?.headers).get('Authorization')).toBeNull();
+      return Response.json(path.endsWith('/TracaCAD') ? { stargazers_count: 1, forks_count: 0 } : []);
+    });
+    try {
+      const secret = 'session-secret-with-enough-entropy';
+      const token = await createSessionToken('ismigar', 42, secret);
+      const response = await worker.fetch(new Request(
+        'https://growth.example.test/tracacad/api/sync?source=github',
+        { method: 'POST', headers: { Authorization: `Bearer ${token}` } },
+      ), {
+        GITHUB_OWNER: 'ismigar',
+        GITHUB_ALLOWED_LOGIN: 'ismigar',
+        GITHUB_TOKEN: 'expired-gnosi-token',
+        SESSION_SECRET: secret,
+        TRACACAD_DB: db,
+      } as never);
+      expect(response.status).toBe(200);
+      expect(upstream).toHaveBeenCalledTimes(4);
+      expect(db.batch).toHaveBeenCalledOnce();
+    } finally {
+      upstream.mockRestore();
+    }
+  });
+
   it('binds the OAuth callback state to a signed short-lived cookie', async () => {
     const secret = 'session-secret-with-enough-entropy';
     const cookie = await createOAuthStateCookie('expected-state', secret);
