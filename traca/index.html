@@ -3,104 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Draw curves and surfaces, build parametric graphs and work with .3dm files in a local editor for macOS, Windows and Linux.">
-  <meta name="theme-color" content="#0c111b">
-  <title>Traca CAD · Open-source 3D CAD</title>
-  <link rel="canonical" href="https://ismigar.github.io/traca/">
-  <link rel="alternate" hreflang="en" href="https://ismigar.github.io/traca/">
-  <link rel="alternate" hreflang="ca" href="https://ismigar.github.io/traca/index.ca.html">
-  <link rel="alternate" hreflang="es" href="https://ismigar.github.io/traca/index.es.html">
-  <link rel="alternate" hreflang="fr" href="https://ismigar.github.io/traca/index.fr.html">
-  <link rel="alternate" hreflang="x-default" href="https://ismigar.github.io/traca/">
-  <link rel="icon" type="image/png" href="app-icon.png">
-  <link rel="stylesheet" href="site.css?v=2">
+  <meta http-equiv="refresh" content="0; url=../tracacad/">
+  <link rel="canonical" href="https://ismigar.github.io/tracacad/">
+  <title>Traca CAD</title>
+  <script>window.location.replace("../tracacad/" + window.location.search + window.location.hash);</script>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header>
-    <div class="wrap header-inner">
-      <a class="brand" href="./"><img class="brand-mark" src="app-icon.png" width="32" height="32" alt="">Traca CAD</a>
-      <nav class="links" aria-label="Main navigation">
-        <a href="#features">Features</a>
-        <a href="#download">Downloads</a>
-        <a href="https://github.com/ismigar/TracaCAD">GitHub</a>
-      </nav>
-      <nav class="languages" aria-label="Language">
-        <a href="./" hreflang="en" lang="en" aria-label="English" aria-current="page">EN</a>
-        <a href="index.ca.html" hreflang="ca" lang="ca" aria-label="Català">CA</a>
-        <a href="index.es.html" hreflang="es" lang="es" aria-label="Español">ES</a>
-        <a href="index.fr.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
-      </nav>
-    </div>
-  </header>
-  <main class="wrap" id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div>
-        <span class="eyebrow">Open-source 3D CAD</span>
-        <h1 id="hero-title">Model in 3D, from sketch to finished part.</h1>
-        <p class="lead">Draw curves and surfaces, build parametric graphs and work with .3dm files in a local editor for macOS, Windows and Linux.</p>
-        <div class="actions">
-          <a class="button primary" href="#download">Download Traca CAD</a>
-          <a class="button" href="#features">Features</a>
-        </div>
-      </div>
-      <figure>
-        <img src="model.webp?v=2" width="1000" height="760" alt="Isometric drawing of a flanged part with a central bore and four mounting holes" fetchpriority="high">
-        <figcaption>Illustration of a 3D part</figcaption>
-      </figure>
-    </section>
-    <section class="band" id="features" aria-labelledby="features-title">
-      <h2 id="features-title">From geometry to reusable designs</h2>
-      <div class="cards">
-        <article class="card"><h3>Create geometry</h3><p>Draw profiles and turn them into surfaces with operations such as extrusion or loft.</p></article>
-        <article class="card"><h3>Adjust with parametric graphs</h3><p>Connect components in the graph editor. For example, change a stone’s diameter and recalculate its setting. Save the graph as a .tgraph file.</p></article>
-        <article class="card"><h3>Exchange .3dm files</h3><p>Open and edit .3dm models. Editable history round-trips with Rhino for selected tested operations. Check the compatibility guide before relying on history in production.</p></article>
-      </div>
-      <p><a href="https://github.com/ismigar/TracaCAD/blob/main/docs/en/compatibilitat-3dm.md" hreflang="en">3DM compatibility guide</a></p>
-      <p><a href="https://github.com/ismigar/TracaCAD/blob/main/docs/en/README.md" hreflang="en">Documentation</a></p>
-    </section>
-    <section class="band" id="download" aria-labelledby="download-title">
-      <span class="eyebrow">Downloads</span>
-      <h2 id="download-title">Choose your operating system</h2>
-      <a href="https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3" hreflang="ca">Version 2.160.3 · release notes (Catalan)</a>
-      <div class="cards">
-        <article class="card">
-          <h3 id="mac">macOS</h3>
-          <p>Native app for Apple Silicon. Requires macOS 14 or later. The DMG is not notarized.</p>
-          <a class="button" aria-describedby="mac" href="https://github.com/ismigar/TracaCAD/releases/download/v2.160.3/Traca-CAD-2.160.3-Mac-arm64.dmg">Download DMG</a>
-        </article>
-        <article class="card">
-          <h3 id="windows">Windows</h3>
-          <p>Per-user x64 installer. Windows may show a SmartScreen warning because the installer is unsigned.</p>
-          <a class="button" aria-describedby="windows" href="https://github.com/ismigar/TracaCAD/releases/download/v2.160.3/Traca-CAD-Desktop-2.160.3-win-x64.exe">Download EXE</a>
-        </article>
-        <article class="card">
-          <h3 id="linux">Linux</h3>
-          <p>x86_64 AppImage tested on Ubuntu 22.04. Your system needs libcrypto.so.3.</p>
-          <a class="button" aria-describedby="linux" href="https://github.com/ismigar/TracaCAD/releases/download/v2.160.3/Traca-CAD-Desktop-2.160.3-linux-x86_64.AppImage">Download AppImage</a>
-        </article>
-      </div>
-      <div class="actions meta">
-        <a href="https://github.com/ismigar/TracaCAD/releases/download/v2.160.3/SHA256SUMS.txt">SHA-256 checksums</a>
-        <a href="https://github.com/ismigar/TracaCAD/releases">All releases</a>
-      </div>
-    </section>
-    <section class="band community" aria-labelledby="community-title">
-      <div>
-        <h2 id="community-title">An open project that runs locally</h2>
-        <p>Work with files on your own computer without creating an account. Traca CAD’s own code is published under GPL-3.0-only.</p>
-      </div>
-      <div class="actions">
-        <a class="button" href="https://github.com/ismigar/TracaCAD">Source code</a>
-        <a class="button" href="https://github.com/ismigar/TracaCAD/issues">Report an issue</a>
-      </div>
-    </section>
-  </main>
-  <footer>
-    <div class="wrap footer-inner">
-      <span>Traca CAD</span>
-      <a href="https://github.com/ismigar/TracaCAD/blob/main/LICENSE">GPL-3.0-only</a>
-    </div>
-  </footer>
-</body>
+<body><p><a href="../tracacad/">Traca CAD</a></p></body>
 </html>
