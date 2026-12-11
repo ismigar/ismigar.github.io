@@ -133,7 +133,7 @@ def main():
     outputs = {}
     for locale in LOCALES:
         suffix = '' if locale == 'en' else f'.{locale}'
-        path = ROOT / f'changelog{suffix}.html'
+        path = ROOT / 'gnosi' / f'changelog{suffix}.html'
         source = path.read_text(encoding='utf-8')
         before, rest = source.split(START, 1)
         _, after = rest.split(END, 1)

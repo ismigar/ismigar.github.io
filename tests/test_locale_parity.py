@@ -18,17 +18,17 @@ class LocaleParityTests(unittest.TestCase):
         self.assertEqual(validate_structure(), [])
 
     def test_one_locale_change_requires_the_other_locales(self):
-        errors = validate_change_set({"index.ca.html", "styles.css"})
+        errors = validate_change_set({"gnosi/index.ca.html", "styles.css"})
 
         self.assertEqual(len(errors), 1)
-        self.assertIn("index.html", errors[0])
-        self.assertIn("index.es.html", errors[0])
-        self.assertIn("index.fr.html", errors[0])
+        self.assertIn("gnosi/index.html", errors[0])
+        self.assertIn("gnosi/index.es.html", errors[0])
+        self.assertIn("gnosi/index.fr.html", errors[0])
 
     def test_all_locale_pages_can_change_together(self):
         self.assertEqual(
             validate_change_set(
-                {"index.html", "index.ca.html", "index.es.html", "index.fr.html"}
+                {"gnosi/index.html", "gnosi/index.ca.html", "gnosi/index.es.html", "gnosi/index.fr.html"}
             ),
             [],
         )

@@ -11,7 +11,7 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCALIZED_PAGES = ("index.html", "index.ca.html", "index.es.html", "index.fr.html")
+LOCALIZED_PAGES = tuple(f"gnosi/{name}" for name in ("index.html", "index.ca.html", "index.es.html", "index.fr.html"))
 STRUCTURAL_ATTRIBUTES = {
     "class",
     "id",

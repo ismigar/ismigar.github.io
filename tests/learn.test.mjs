@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 for (const locale of ['', 'ca/', 'es/', 'fr/']) {
   test(`help entry ${locale || 'en'} preserves query and section`, () => {
-    const html = readFileSync(new URL(`../learn/${locale}index.html`, import.meta.url), 'utf8');
+    const html = readFileSync(new URL(`../gnosi/learn/${locale}index.html`, import.meta.url), 'utf8');
     const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
     assert.ok(script);
     let destination;
@@ -25,8 +25,8 @@ for (const [suffix, path, stems] of [
 ]) {
   for (const stem of stems) {
     test(`${stem}${suffix} links to the matching help language`, () => {
-      const html = readFileSync(new URL(`../${stem}${suffix}.html`, import.meta.url), 'utf8');
-      const links = [...html.matchAll(new RegExp(`<a\\b[^>]*href="/learn/${path}"[^>]*>`, 'g'))];
+      const html = readFileSync(new URL(`../gnosi/${stem}${suffix}.html`, import.meta.url), 'utf8');
+      const links = [...html.matchAll(new RegExp(`<a\\b[^>]*href="/gnosi/learn/${path}"[^>]*>`, 'g'))];
       assert.ok(links.length > 0);
       for (const [link] of links) {
         assert.match(link, /target="_blank"/);

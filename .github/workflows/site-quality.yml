@@ -26,9 +26,6 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: python scripts/check_locale_parity.py --base-ref "$BASE_SHA"
 
-      - name: Verify staged Gnosi pages
-        run: python scripts/stage_gnosi_pages.py --check
-
       - name: Verify navigation syntax
         run: |
           node --check navigation.js

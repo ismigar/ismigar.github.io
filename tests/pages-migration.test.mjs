@@ -49,3 +49,24 @@ test('an API failure leaves official release links and a localized explanation',
   assert.ok(Object.values(links).every(link => link.href === fallback));
   assert.match(status.textContent, /No s’han pogut/);
 });
+
+for (const [legacy, target] of [
+  ['index.html', '/gnosi/'],
+  ['index.ca.html', '/gnosi/index.ca.html'],
+  ['download/index.es.html', '/gnosi/download/index.es.html'],
+  ['learn/ca/index.html', '/gnosi/learn/ca/'],
+  ['engineering/index.html', '/gnosi/engineering/'],
+  ['privacy.html', '/gnosi/privacy.html'],
+]) {
+  test(legacy + ' forwards to its moved page and preserves the query and fragment', () => {
+    const html = read(legacy);
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+    let actual;
+    vm.runInNewContext(script, { window: { location: {
+      search: '?q=a%20b', hash: '#section', replace: value => { actual = value; },
+    } } });
+    assert.equal(actual, target + '?q=a%20b#section');
+    assert.ok(html.includes('href="' + target + '"'));
+    assert.ok(read(target.slice(1) + (target.endsWith('/') ? 'index.html' : '')).startsWith('<!'));
+  });
+}
