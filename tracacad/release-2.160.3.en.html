@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c111b">
+  <title>Release notes · Traca CAD 2.160.3</title>
+  <link rel="canonical" href="https://ismigar.github.io/tracacad/release-2.160.3.en.html">
+  <link rel="icon" type="image/png" href="app-icon.png">
+  <link rel="stylesheet" href="site.css?v=2">
+</head>
+<body>
+  <main class="wrap band">
+    <p><a href="index.html#download">Back to downloads</a></p>
+    <h1>Release notes · 2.160.3</h1>
+    <ul>
+      <li><strong>History in a single .3dm file:</strong> Mirror and ExtrudeCrv recompute with periodic NURBS curves in the cases tested with Rhino 8.</li>
+      <li><strong>Layouts:</strong> templates and switching between model and paper space in v8. In v9, you can edit the outline color and thickness of an existing section style. Adding, deleting and reassigning styles are outside the scope of this release.</li>
+      <li><strong>Grasshopper 2:</strong> five mesh nodes are implemented with Traca CAD’s own code. Other blocks are preserved where possible, without running Rhino scripts or plug-ins.</li>
+    </ul>
+    <h2>Downloads</h2>
+    <ul>
+      <li><strong>macOS 14 or later, Apple Silicon:</strong> download the DMG for Traca CAD, the native AppKit edition. The native app is a separate edition from the Electron preview, Traca CAD Desktop. It does not import the preview’s preferences automatically. Documents can be opened from their original files.</li>
+      <li><strong>Windows x64:</strong> per-user EXE installer, tested in a clean environment. SmartScreen may show a warning.</li>
+      <li><strong>Linux x64:</strong> AppImage tested on Ubuntu 22.04. The <code>libcrypto.so.3</code> system library must be available.</li>
+    </ul>
+    <p>The DMG is not notarized, and the EXE has no distribution signature. Verify the source and the checksums in <code>SHA256SUMS.txt</code>. Keep system protections enabled. Back up your working files before updating. Updates are manual.</p>
+    <h2>Source code, licenses and tests</h2>
+    <p>Traca CAD’s own code is GPL-3.0-only. Third-party components retain their respective licenses, and the packages include their notices. The GitHub release includes source code for the exact release commit, OpenCascade files, checksums and test results. The attached <code>recepta-macos.md</code> explains how to rebuild the native DMG from that commit.</p>
+    <p><a href="https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3" hreflang="ca">Original release on GitHub</a></p>
+  </main>
+</body>
+</html>
