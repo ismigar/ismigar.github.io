@@ -1,8 +1,10 @@
 import {
+  GNOSI_PAGES_DASHBOARD,
+  GNOSI_PAGES_ORIGIN,
   TRACACAD_CUSTOM_DASHBOARD,
   TRACACAD_CUSTOM_ORIGIN,
   TRACACAD_PAGES_DASHBOARD,
-} from '../tracacad-addresses';
+} from '../dashboard-addresses';
 import { useEffect, useMemo, useState } from 'react';
 import { MarketplacePanel } from './MarketplacePanel';
 import { demoData } from './demo';
@@ -66,7 +68,10 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<Response>
     const tracaDashboard = origin === TRACACAD_CUSTOM_ORIGIN
       ? TRACACAD_CUSTOM_DASHBOARD
       : TRACACAD_PAGES_DASHBOARD;
-    const returnTo = isTraca ? tracaDashboard : `${origin}${pathname}`;
+    const gnosiDashboard = origin === GNOSI_PAGES_ORIGIN
+      ? GNOSI_PAGES_DASHBOARD
+      : `${origin}${pathname}`;
+    const returnTo = isTraca ? tracaDashboard : gnosiDashboard;
     window.location.replace(
       `${API_ORIGIN}/auth/login?return_to=${encodeURIComponent(returnTo)}`,
     );

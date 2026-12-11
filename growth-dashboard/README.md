@@ -8,7 +8,8 @@ free tier. It is localized in Catalan, Spanish, and English.
 Current Worker URL:
 `https://gnosi-growth-dashboard.gnosi-ismigar-growth.workers.dev`
 
-The private static shell is published by GitHub Pages under `/dashboard/`.
+The private static shell is published by GitHub Pages under `/gnosi/dashboard/`.
+The `/dashboard/` shell remains available as a legacy entry point.
 It is intentionally absent from the landing navigation and marked `noindex`.
 The Worker still owns OAuth and all data APIs.
 
@@ -22,7 +23,7 @@ The Worker still owns OAuth and all data APIs.
    development mode shows clearly labelled sample data.
 5. Run the complete Worker locally with
    `npx wrangler dev --local --persist-to .wrangler/state`.
-6. Generate the GitHub Pages shell with `npm run build:github-pages`.
+6. Generate the GitHub Pages shell with `npm run build:gnosi-pages`.
 
 ## Cloudflare setup
 
@@ -47,7 +48,8 @@ The Worker still owns OAuth and all data APIs.
 8. The GitHub Pages shell starts OAuth on the Worker and receives an
    eight-hour signed session in the URL fragment. The fragment is removed
    immediately and retained only in browser session storage.
-9. CORS accepts the configured `DASHBOARD_PUBLIC_URL` origin only.
+9. The Gnosi API accepts CORS from the configured `DASHBOARD_PUBLIC_URL`
+   origin and the Gnosi GitHub Pages origin.
 
 ## Marketplace submission broker
 
