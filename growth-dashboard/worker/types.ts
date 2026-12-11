@@ -1,5 +1,6 @@
 export interface Env {
   DB: D1Database;
+  TRACACAD_DB?: D1Database;
   ASSETS: Fetcher;
   GITHUB_OWNER: string;
   GITHUB_REPO: string;

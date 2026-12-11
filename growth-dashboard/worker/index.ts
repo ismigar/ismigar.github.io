@@ -28,6 +28,19 @@ import {
 } from './sync';
 import type { Env } from './types';
 
+const TRACACAD_DASHBOARD_URL = 'https://ismigar.github.io/tracacad/dashboard/';
+
+function tracaCadEnvironment(env: Env): Env | null {
+  if (!env.TRACACAD_DB) return null;
+  return {
+    ...env,
+    DB: env.TRACACAD_DB,
+    GITHUB_REPO: 'TracaCAD',
+    DASHBOARD_START_DATE: '2026-12-09',
+    DASHBOARD_PUBLIC_URL: TRACACAD_DASHBOARD_URL,
+  };
+}
+
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'private, no-store',
@@ -71,7 +84,10 @@ async function login(request: Request, env: Env): Promise<Response> {
   const requestedReturnTo = new URL(request.url).searchParams.get('return_to');
   const dashboardUrl = publicDashboardUrl(env);
   const usePublicDashboard = Boolean(dashboardUrl && requestedReturnTo === dashboardUrl);
-  const state = `${crypto.randomUUID()}${usePublicDashboard ? '_public' : ''}`;
+  const publicSuffix = requestedReturnTo === TRACACAD_DASHBOARD_URL && env.TRACACAD_DB
+    ? '_tracacad'
+    : usePublicDashboard ? '_public' : '';
+  const state = `${crypto.randomUUID()}${publicSuffix}`;
   const authorize = new URL('https://github.com/login/oauth/authorize');
   authorize.searchParams.set('client_id', config.clientId);
   authorize.searchParams.set('redirect_uri', callbackUrl(request));
@@ -119,11 +135,12 @@ async function oauthCallback(request: Request, env: Env): Promise<Response> {
     return json({ error: 'This GitHub account is not allowed' }, 403);
   }
   const sessionToken = await createSessionToken(loginName, user.id, config.sessionSecret);
-  const dashboardUrl = publicDashboardUrl(env);
-  const location =
-    state.endsWith('_public') && dashboardUrl
-      ? `${dashboardUrl}#session=${encodeURIComponent(sessionToken)}`
-      : '/';
+  const dashboardUrl = state.endsWith('_tracacad') && env.TRACACAD_DB
+    ? TRACACAD_DASHBOARD_URL
+    : state.endsWith('_public') ? publicDashboardUrl(env) : null;
+  const location = dashboardUrl
+    ? `${dashboardUrl}#session=${encodeURIComponent(sessionToken)}`
+    : '/';
   const headers = new Headers({ Location: location, 'Cache-Control': 'no-store' });
   headers.append(
     'Set-Cookie',
@@ -158,12 +175,15 @@ function daysBetween(from: string, to: string): number {
 }
 
 async function handleRedirect(request: Request, env: Env, destination: string): Promise<Response> {
+  const campaign = env.GITHUB_REPO.toLowerCase();
   const targets: Record<string, string> = {
     github: `https://github.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}`,
     releases: `https://github.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/releases/latest`,
-    sponsors: `https://github.com/sponsors/${env.GITHUB_OWNER}?metadata_source=alternativeto&metadata_campaign=gnosi`,
   };
-  const target = targets[destination];
+  if (campaign === 'gnosi') {
+    targets.sponsors = `https://github.com/sponsors/${env.GITHUB_OWNER}?metadata_source=alternativeto&metadata_campaign=gnosi`;
+  }
+  const target = Object.hasOwn(targets, destination) ? targets[destination] : undefined;
   if (!target) return json({ error: 'Unknown redirect destination' }, 404);
   const incoming = new URL(request.url);
   const targetUrl = new URL(target);
@@ -178,7 +198,7 @@ async function handleRedirect(request: Request, env: Env, destination: string): 
       crypto.randomUUID(),
       new Date().toISOString(),
       destination,
-      incoming.searchParams.get('utm_campaign') ?? 'gnosi',
+      incoming.searchParams.get('utm_campaign') ?? campaign,
       targetUrl.toString(),
     )
     .run();
@@ -399,6 +419,26 @@ async function importAlternativeTo(request: Request, env: Env): Promise<Response
   return json({ imported: true });
 }
 
+async function handleTracaCadRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const redirect = url.pathname.match(/^\/tracacad\/go\/alternativeto\/(github|releases)\/?$/);
+  if (request.method === 'GET' && redirect) return handleRedirect(request, env, redirect[1]);
+
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
+  if (!(await isAuthorized(request, env))) return json({ error: 'Unauthorized' }, 401);
+  if (request.method === 'GET' && url.pathname === '/tracacad/api/dashboard') {
+    return dashboard(request, env);
+  }
+  if (request.method === 'POST' && url.pathname === '/tracacad/api/import/alternativeto') {
+    return importAlternativeTo(request, env);
+  }
+  if (request.method === 'POST' && url.pathname === '/tracacad/api/sync'
+      && url.searchParams.get('source') === 'github') {
+    return manualSync(request, env);
+  }
+  return json({ error: 'Not found' }, 404);
+}
+
 async function handleRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
@@ -482,14 +522,25 @@ function withCors(request: Request, env: Env, response: Response): Response {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const response = await handleRequest(request, env).catch((error) =>
+    const isTraca = new URL(request.url).pathname.startsWith('/tracacad/');
+    const traca = isTraca ? tracaCadEnvironment(env) : null;
+    const pending = traca
+      ? handleTracaCadRequest(request, traca)
+      : isTraca
+        ? Promise.resolve(json({ error: 'Traca CAD dashboard is not configured' }, 503))
+        : handleRequest(request, env);
+    const response = await pending.catch((error) =>
       json({ error: error instanceof Error ? error.message : 'Unexpected error' }, 500),
     );
-    return withCors(request, env, response);
+    return withCors(request, traca ?? env, response);
   },
   async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext) {
-    const daily = controller.cron === '15 2 * * *';
-    context.waitUntil(runScheduledSync(env, daily));
+    if (controller.cron === '5 */6 * * *') {
+      const traca = tracaCadEnvironment(env);
+      if (traca) context.waitUntil(syncGitHub(traca));
+      return;
+    }
+    context.waitUntil(runScheduledSync(env, controller.cron === '15 2 * * *'));
   },
 } satisfies ExportedHandler<Env>;
 

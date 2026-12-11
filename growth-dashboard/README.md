@@ -119,3 +119,24 @@ the available download and AlternativeTo fields, while unrelated or incomplete
 error payloads produce the explicit error screen. Never pass unchecked API JSON
 directly into the React state: a staggered Pages/Worker deployment must not turn
 the private dashboard into a blank page.
+
+## Traca CAD
+
+The private Traca CAD shell at `https://ismigar.github.io/tracacad/dashboard/`
+uses the same dashboard and GitHub sign-in. Its API lives under
+`/tracacad/api/` on the existing Worker and uses a separate D1 binding,
+`TRACACAD_DB`. The Worker reads issues, pull requests, releases and repository
+metrics from `ismigar/TracaCAD`. A token with repository traffic access is
+required for the traffic metrics. The first release counters establish the
+baseline for subsequent daily changes.
+
+Deploy with a D1 database named `tracacad-growth`. Add it to the Worker
+configuration as `TRACACAD_DB`, then apply the migrations before deploying.
+The Traca CAD synchronization runs at minute 5 every six hours. Run
+`npm run build:tracacad-pages` to regenerate the Pages shell after UI changes.
+
+AlternativeTo snapshots can be entered manually. To measure outbound
+AlternativeTo redirects, use the Worker paths
+`/tracacad/go/alternativeto/github` and `/tracacad/go/alternativeto/releases`.
+The listing is awaiting moderation. Traca CAD has no configured GA4 source or
+attributed sponsorship feed.

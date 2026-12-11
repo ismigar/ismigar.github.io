@@ -14,8 +14,15 @@ type RangeKey = '7' | '30' | '90' | 'all';
 type TimelineMetric = 'redirects' | 'repositoryViews' | 'releaseViews' | 'downloads';
 
 const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN ?? '').replace(/\/$/, '');
-const SESSION_STORAGE_KEY = 'gnosi_growth_session';
-const LOCALE_STORAGE_KEY = 'gnosi_growth_locale';
+const isTraca = import.meta.env.MODE === 'tracacad';
+const productName = isTraca ? 'Traca CAD' : 'Gnosi';
+const brandMark = isTraca ? 'T' : 'G';
+const projectKey = isTraca ? 'tracacad' : 'gnosi';
+const SESSION_STORAGE_KEY = `${projectKey}_growth_session`;
+const LOCALE_STORAGE_KEY = `${projectKey}_growth_locale`;
+const alternativeToUrl = isTraca
+  ? 'https://alternativeto.net/software/traca-cad/about/'
+  : 'https://alternativeto.net/software/gnosi--your-digital-second-brain-/about/';
 
 function captureStaticSession(): string {
   if (!API_ORIGIN) return '';
@@ -37,7 +44,8 @@ let staticSessionToken = captureStaticSession();
 async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   if (staticSessionToken) headers.set('Authorization', `Bearer ${staticSessionToken}`);
-  const response = await fetch(`${API_ORIGIN}${path}`, {
+  const prefix = isTraca ? '/tracacad' : '';
+  const response = await fetch(`${API_ORIGIN}${prefix}${path}`, {
     ...init,
     headers,
     credentials: API_ORIGIN ? 'omit' : 'same-origin',
@@ -49,7 +57,9 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<Response>
     } catch {
       // Session storage can be unavailable in hardened browser modes.
     }
-    const returnTo = `${window.location.origin}${window.location.pathname}`;
+    const returnTo = isTraca
+      ? 'https://ismigar.github.io/tracacad/dashboard/'
+      : `${window.location.origin}${window.location.pathname}`;
     window.location.replace(
       `${API_ORIGIN}/auth/login?return_to=${encodeURIComponent(returnTo)}`,
     );
@@ -90,7 +100,7 @@ function dateRange(range: RangeKey): { from: string; to: string } {
   const toDate = new Date();
   const fromDate = new Date();
   if (range === 'all') {
-    return { from: '2026-07-02', to: toDate.toISOString().slice(0, 10) };
+    return { from: isTraca ? '2026-12-09' : '2026-07-02', to: toDate.toISOString().slice(0, 10) };
   }
   fromDate.setDate(toDate.getDate() - (Number(range) - 1));
   return {
@@ -496,6 +506,8 @@ function AlternativeToPanel({
         </div>
         <div className="source-logo large">A</div>
       </div>
+      {isTraca && !data.sources.some((source) => source.id === 'alternativeto' && source.lastSuccessAt) && !data.alternativeTo.likes
+        ? <EmptyState label={translate(locale, 'alternative.noSnapshot')} /> : <>
       <div className="rating">
         <strong>{formatNumber(locale, data.alternativeTo.rating, 1)}</strong>
         <div>
@@ -508,6 +520,7 @@ function AlternativeToPanel({
         <div><strong>{formatNumber(locale, data.alternativeTo.comments)}</strong><span>{translate(locale, 'alternative.comments')}</span></div>
         <div><strong>{formatNumber(locale, data.journey[0]?.value ?? 0)}</strong><span>{translate(locale, 'alternative.outbound')}</span></div>
       </div>
+      </>}
       <div className="alt-import">
         <button type="button" className="sync-button" onClick={() => setEditing((value) => !value)}>
           {editing ? translate(locale, 'alternative.close') : translate(locale, 'alternative.update')}
@@ -546,7 +559,7 @@ function AlternativeToPanel({
         )}
         {importMessage && <span className="alt-import-message" role="status">{importMessage}</span>}
       </div>
-      <a href="https://alternativeto.net/software/gnosi--your-digital-second-brain-/about/" target="_blank" rel="noreferrer">
+      <a href={alternativeToUrl} target="_blank" rel="noreferrer">
         {translate(locale, 'alternative.view')} <Icon name="arrow" />
       </a>
     </section>
@@ -554,7 +567,7 @@ function AlternativeToPanel({
 }
 
 export default function App() {
-  const [view, setView] = useState<'overview' | 'marketplace'>(() => new URLSearchParams(window.location.search).get('view') === 'marketplace' ? 'marketplace' : 'overview');
+  const [view, setView] = useState<'overview' | 'marketplace'>(() => !isTraca && new URLSearchParams(window.location.search).get('view') === 'marketplace' ? 'marketplace' : 'overview');
   const [locale, setLocale] = useState<DashboardLocale>(initialLocale);
   const [range, setRange] = useState<RangeKey>('30');
   const [data, setData] = useState<DashboardData | null>(null);
@@ -568,7 +581,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = translate(locale, 'document.title');
+    document.title = translate(locale, 'document.title').replace('Gnosi', productName);
     try {
       window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
     } catch {
@@ -687,7 +700,7 @@ export default function App() {
   if (view === 'overview' && loading && !data) {
     return (
       <main className="loading-screen">
-        <div className="brand-mark">G</div>
+        <div className="brand-mark">{brandMark}</div>
         <div className="loader" />
         <span>{translate(locale, 'loading')}</span>
       </main>
@@ -697,13 +710,13 @@ export default function App() {
   if (view === 'overview' && (error || !data)) {
     return (
       <main className="error-screen">
-        <div className="brand-mark">G</div>
+        <div className="brand-mark">{brandMark}</div>
         <h1>{translate(locale, 'error.title')}</h1>
         <p>{error}</p>
         <button type="button" onClick={() => window.location.reload()}>
           {translate(locale, 'error.retry')}
         </button>
-        <button type="button" onClick={() => setView('marketplace')}>{translate(locale, 'marketplace.nav_marketplace')}</button>
+        {!isTraca && <button type="button" onClick={() => setView('marketplace')}>{translate(locale, 'marketplace.nav_marketplace')}</button>}
       </main>
     );
   }
@@ -712,9 +725,9 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark">G</div>
+          <div className="brand-mark">{brandMark}</div>
           <div>
-            <strong>Gnosi</strong>
+            <strong>{productName}</strong>
             <span>{translate(locale, 'top.subtitle')}</span>
           </div>
         </div>
@@ -752,12 +765,12 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="dashboard-nav" aria-label={translate(locale, 'marketplace.navigation')}>
+      {!isTraca && <nav className="dashboard-nav" aria-label={translate(locale, 'marketplace.navigation')}>
         {(['overview', 'marketplace'] as const).map((item) => <button type="button" key={item} aria-pressed={view === item} onClick={() => {
           setView(item);
           const url = new URL(window.location.href); url.searchParams.set('view', item); window.history.replaceState(null, '', url);
         }}>{translate(locale, `marketplace.nav_${item}`)}</button>)}
-      </nav>
+      </nav>}
       <main>
         {view === 'marketplace' && <MarketplacePanel locale={locale} apiFetch={apiFetch} />}
         {view === 'overview' && data && <>
@@ -765,17 +778,17 @@ export default function App() {
           <div>
             <span className="eyebrow">{translate(locale, 'hero.eyebrow', { from: data.range.from, to: data.range.to })}</span>
             <h1>{translate(locale, 'hero.title')}</h1>
-            <p>{translate(locale, 'hero.description')}</p>
+            <p>{translate(locale, 'hero.description').replace('Gnosi', productName)}</p>
           </div>
           <div className="hero-stat">
             <span>{translate(locale, 'hero.installers')}</span>
             <strong>{formatNumber(locale, data.downloads.installerDownloads)}</strong>
             <small>{translate(locale, 'hero.periodDelta', { count: formatNumber(locale, data.downloads.newInstallerDownloadsInPeriod) })}</small>
             <small>{translate(locale, 'hero.assetTotal', { count: formatNumber(locale, data.downloads.totalAssetDownloads) })}</small>
-            <small>{translate(locale, 'hero.downloadClicks', {
+            {!isTraca && <small>{translate(locale, 'hero.downloadClicks', {
               intents: formatNumber(locale, data.downloads.downloadIntentClicks),
               installers: formatNumber(locale, data.downloads.installerLinkClicks),
-            })}</small>
+            })}</small>}
           </div>
         </section>
 
@@ -827,6 +840,7 @@ export default function App() {
               </div>
               <div className="round-icon coral"><Icon name="heart" /></div>
             </div>
+            {isTraca ? <EmptyState label={translate(locale, 'source.notConfigured')} /> : <>
             <div className="money-row">
               <div>
                 <span>{translate(locale, 'sponsor.mrr')}</span>
@@ -848,6 +862,7 @@ export default function App() {
               <span className="source-logo">A</span>
               <span>{translate(locale, 'sponsor.attribution', { count: formatNumber(locale, data.sponsors.fromAlternativeTo) })}</span>
             </div>
+            </>}
           </section>
         </div>
 
@@ -885,7 +900,7 @@ export default function App() {
       </main>
 
       <footer>
-        <span>Gnosi Growth Intelligence</span>
+        <span>{productName} Growth Intelligence</span>
         <span>
           {translate(locale, 'footer.updated', {
             date: new Intl.DateTimeFormat(localeTags[locale], { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(data?.generatedAt ?? Date.now())),

@@ -42,7 +42,23 @@ async function recordSync(
     .run();
 }
 
-async function insertMetric(
+function metricStatement(
+  env: Env,
+  source: string,
+  metric: string,
+  value: number,
+  periodDate: string,
+  dimension: string,
+  capturedAt: string,
+) {
+  return env.DB.prepare(
+    `INSERT OR IGNORE INTO metric_snapshots
+      (source, metric, dimension, captured_at, period_date, value)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  ).bind(source, metric, dimension, capturedAt, periodDate, value);
+}
+
+function insertMetric(
   env: Env,
   source: string,
   metric: string,
@@ -51,13 +67,7 @@ async function insertMetric(
   dimension = '',
   capturedAt = now(),
 ) {
-  await env.DB.prepare(
-    `INSERT OR IGNORE INTO metric_snapshots
-      (source, metric, dimension, captured_at, period_date, value)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-  )
-    .bind(source, metric, dimension, capturedAt, periodDate, value)
-    .run();
+  return metricStatement(env, source, metric, value, periodDate, dimension, capturedAt).run();
 }
 
 export function normalizeAlternativeToSnapshot(input: unknown): ManualAlternativeToSnapshot {
@@ -108,7 +118,7 @@ export async function importAlternativeToSnapshot(
     env,
     'alternativeto',
     'healthy',
-    'Manual snapshot imported from the public listing; no official metrics API is available',
+    'Manual snapshot imported; no official metrics API is available',
     ALTERNATIVETO_MANUAL_VERSION,
   );
 }
@@ -204,42 +214,19 @@ export async function syncGitHub(env: Env): Promise<void> {
       : 0;
 
     const currentDate = today();
-    await Promise.all([
-      insertMetric(env, 'github', 'stars', repo.stargazers_count, currentDate, '', capturedAt),
-      insertMetric(env, 'github', 'forks', repo.forks_count, currentDate, '', capturedAt),
-      insertMetric(
-        env,
-        'github',
-        'issues_open',
-        issueOnly.filter((issue) => !issue.closed_at).length,
-        currentDate,
-        '',
-        capturedAt,
-      ),
-      insertMetric(env, 'github', 'median_issue_hours', medianIssueHours, currentDate, '', capturedAt),
-    ]);
+    const statements: D1PreparedStatement[] = [];
+    function addMetric(metric: string, value: number, date: string, dimension = '') {
+      statements.push(metricStatement(env, 'github', metric, value, date, dimension, capturedAt));
+    }
+    addMetric('stars', repo.stargazers_count, currentDate);
+    addMetric('forks', repo.forks_count, currentDate);
+    addMetric('issues_open', issueOnly.filter((issue) => !issue.closed_at).length, currentDate);
+    addMetric('median_issue_hours', medianIssueHours, currentDate);
 
     for (const day of traffic.views ?? []) {
-      await Promise.all([
-        insertMetric(
-          env,
-          'github',
-          'repository_views',
-          day.count,
-          day.timestamp.slice(0, 10),
-          'total',
-          capturedAt,
-        ),
-        insertMetric(
-          env,
-          'github',
-          'repository_unique_visitors',
-          day.uniques,
-          day.timestamp.slice(0, 10),
-          'unique',
-          capturedAt,
-        ),
-      ]);
+      const date = day.timestamp.slice(0, 10);
+      addMetric('repository_views', day.count, date, 'total');
+      addMetric('repository_unique_visitors', day.uniques, date, 'unique');
     }
     const releaseViews = paths
       .filter((item) => item.path.includes('/releases'))
@@ -258,44 +245,12 @@ export async function syncGitHub(env: Env): Promise<void> {
       (sum, item) => sum + item.uniques,
       0,
     );
-    await Promise.all([
-      insertMetric(
-        env,
-        'github',
-        'release_views_14d',
-        releaseViews,
-        currentDate,
-        'total',
-        capturedAt,
-      ),
-      insertMetric(
-        env,
-        'github',
-        'release_unique_visitors_14d',
-        releaseUniqueVisitors,
-        currentDate,
-        'unique',
-        capturedAt,
-      ),
-      insertMetric(
-        env,
-        'github',
-        'alternativeto_github_views_14d',
-        alternativeToGitHubViews,
-        currentDate,
-        'total',
-        capturedAt,
-      ),
-      insertMetric(
-        env,
-        'github',
-        'alternativeto_github_unique_visitors_14d',
-        alternativeToGitHubUniqueVisitors,
-        currentDate,
-        'unique',
-        capturedAt,
-      ),
-    ]);
+    if (trafficAvailable) {
+      addMetric('release_views_14d', releaseViews, currentDate, 'total');
+      addMetric('release_unique_visitors_14d', releaseUniqueVisitors, currentDate, 'unique');
+      addMetric('alternativeto_github_views_14d', alternativeToGitHubViews, currentDate, 'total');
+      addMetric('alternativeto_github_unique_visitors_14d', alternativeToGitHubUniqueVisitors, currentDate, 'unique');
+    }
 
     const startDate = env.DASHBOARD_START_DATE;
     const createdByDay = new Map<string, number>();
@@ -307,10 +262,10 @@ export async function syncGitHub(env: Env): Promise<void> {
       if (closed && closed >= startDate) closedByDay.set(closed, (closedByDay.get(closed) ?? 0) + 1);
     });
     for (const [date, value] of createdByDay) {
-      await insertMetric(env, 'github', 'issues_created', value, date, '', capturedAt);
+      addMetric('issues_created', value, date);
     }
     for (const [date, value] of closedByDay) {
-      await insertMetric(env, 'github', 'issues_closed', value, date, '', capturedAt);
+      addMetric('issues_closed', value, date);
     }
 
     const prsCreated = new Map<string, number>();
@@ -322,23 +277,23 @@ export async function syncGitHub(env: Env): Promise<void> {
       if (merged && merged >= startDate) prsMerged.set(merged, (prsMerged.get(merged) ?? 0) + 1);
     });
     for (const [date, value] of prsCreated) {
-      await insertMetric(env, 'github', 'pull_requests_created', value, date, '', capturedAt);
+      addMetric('pull_requests_created', value, date);
     }
     for (const [date, value] of prsMerged) {
-      await insertMetric(env, 'github', 'pull_requests_merged', value, date, '', capturedAt);
+      addMetric('pull_requests_merged', value, date);
     }
 
     for (const release of releases) {
       for (const asset of release.assets) {
-        await env.DB.prepare(
+        statements.push(env.DB.prepare(
           `INSERT OR IGNORE INTO release_asset_snapshots
             (asset_id, release_tag, asset_name, captured_at, period_date, download_count)
            VALUES (?, ?, ?, ?, ?, ?)`,
         )
-          .bind(asset.id, release.tag_name, asset.name, capturedAt, currentDate, asset.download_count)
-          .run();
+          .bind(asset.id, release.tag_name, asset.name, capturedAt, currentDate, asset.download_count));
       }
     }
+    await env.DB.batch(statements);
     await recordSync(
       env,
       'github',
