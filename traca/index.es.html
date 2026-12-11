@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dibuja curvas y superficies, construye grafos paramétricos y trabaja con archivos .3dm en un editor local para macOS, Windows y Linux.">
+  <meta name="theme-color" content="#0c111b">
+  <title>Traça CAD · CAD 3D de código abierto</title>
+  <link rel="canonical" href="https://ismigar.github.io/traca/index.es.html">
+  <link rel="alternate" hreflang="en" href="https://ismigar.github.io/traca/">
+  <link rel="alternate" hreflang="ca" href="https://ismigar.github.io/traca/index.ca.html">
+  <link rel="alternate" hreflang="es" href="https://ismigar.github.io/traca/index.es.html">
+  <link rel="alternate" hreflang="fr" href="https://ismigar.github.io/traca/index.fr.html">
+  <link rel="alternate" hreflang="x-default" href="https://ismigar.github.io/traca/">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Ir al contenido</a>
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="index.es.html"><span class="brand-mark" aria-hidden="true">T</span>Traça CAD</a>
+      <nav class="links" aria-label="Navegación principal">
+        <a href="#features">Funciones</a>
+        <a href="#download">Descargas</a>
+        <a href="https://github.com/ismigar/TracaCAD">GitHub</a>
+      </nav>
+      <nav class="languages" aria-label="Idioma">
+        <a href="./" hreflang="en" lang="en" aria-label="English">EN</a>
+        <a href="index.ca.html" hreflang="ca" lang="ca" aria-label="Català">CA</a>
+        <a href="index.es.html" hreflang="es" lang="es" aria-label="Español" aria-current="page">ES</a>
+        <a href="index.fr.html" hreflang="fr" lang="fr" aria-label="Français">FR</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <span class="eyebrow">CAD 3D de código abierto</span>
+        <h1 id="hero-title">Modela en 3D, del boceto a la pieza.</h1>
+        <p class="lead">Dibuja curvas y superficies, construye grafos paramétricos y trabaja con archivos .3dm en un editor local para macOS, Windows y Linux.</p>
+        <div class="actions">
+          <a class="button primary" href="#download">Descarga Traça CAD</a>
+          <a class="button" href="#features">Funciones</a>
+        </div>
+      </div>
+      <figure>
+        <img src="model.webp" width="1000" height="760" alt="Dibujo isométrico de una pieza con brida, un orificio central y cuatro orificios de montaje" fetchpriority="high">
+        <figcaption>Ilustración de una pieza 3D</figcaption>
+      </figure>
+    </section>
+    <section class="band" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">De la geometría a un diseño reutilizable</h2>
+      <div class="cards">
+        <article class="card"><h3>Crea la geometría</h3><p>Dibuja perfiles y conviértelos en superficies con operaciones como la extrusión o el loft.</p></article>
+        <article class="card"><h3>Ajusta el diseño con grafos paramétricos</h3><p>Conecta componentes en el editor de grafos. Por ejemplo, cambia el diámetro de una piedra y recalcula su engaste. Guarda el grafo en un archivo .tgraph.</p></article>
+        <article class="card"><h3>Intercambia archivos .3dm</h3><p>Abre y edita modelos .3dm. Algunas operaciones probadas con Rhino conservan el historial editable en la ida y vuelta. Consulta la guía antes de usar el historial en producción.</p></article>
+      </div>
+      <a href="https://github.com/ismigar/TracaCAD/blob/main/docs/compatibilitat-3dm.md" hreflang="ca">Guía de compatibilidad 3DM (catalán)</a>
+    </section>
+    <section class="band" id="download" aria-labelledby="download-title">
+      <span class="eyebrow">Descargas</span>
+      <h2 id="download-title">Elige tu sistema operativo</h2>
+      <a href="https://github.com/ismigar/TracaCAD/releases/tag/v2.160.3" hreflang="ca">Versión 2.160.3 · notas de la versión (catalán)</a>
+      <div class="cards">
+        <article class="card">
+          <h3 id="mac">macOS</h3>
+          <p>Aplicación nativa para Apple Silicon. Requiere macOS 14 o posterior. El DMG no está notarizado.</p>
+          <a class="button" aria-describedby="mac" href="https://github.com/ismigar/TracaCAD/releases/download/v2.160.3/Traca-CAD-2.160.3-Mac-arm64.dmg">Descarga DMG</a>
+        </article>
+        <article class="card">
+          <h3 id="windows">Windows</h3>
+          <p>Instalador x64 por usuario. Windows puede mostrar un aviso de SmartScreen porque el instalador no está firmado.</p>
+          <a class="button" aria-describedby="windows" href="https://github.com/ismigar/TracaCAD/releases/download/v2.160.3/Traca-CAD-Desktop-2.160.3-win-x64.exe">Descarga EXE</a>
+        </article>
+        <article class="card">
+          <h3 id="linux">Linux</h3>
+          <p>AppImage para x86_64 probado en Ubuntu 22.04. El sistema necesita libcrypto.so.3.</p>
+          <a class="button" aria-describedby="linux" href="https://github.com/ismigar/TracaCAD/releases/download/v2.160.3/Traca-CAD-Desktop-2.160.3-linux-x86_64.AppImage">Descarga AppImage</a>
+        </article>
+      </div>
+      <div class="actions meta">
+        <a href="https://github.com/ismigar/TracaCAD/releases/download/v2.160.3/SHA256SUMS.txt">Sumas SHA-256</a>
+        <a href="https://github.com/ismigar/TracaCAD/releases">Todas las versiones</a>
+      </div>
+    </section>
+    <section class="band community" aria-labelledby="community-title">
+      <div>
+        <h2 id="community-title">Un proyecto abierto que funciona en local</h2>
+        <p>Trabaja con archivos en tu ordenador sin crear una cuenta. El código propio de Traça CAD se publica bajo la licencia GPL-3.0-only.</p>
+      </div>
+      <div class="actions">
+        <a class="button" href="https://github.com/ismigar/TracaCAD">Código fuente</a>
+        <a class="button" href="https://github.com/ismigar/TracaCAD/issues">Comunica una incidencia</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-inner">
+      <span>Traça CAD</span>
+      <a href="https://github.com/ismigar/TracaCAD/blob/main/LICENSE">GPL-3.0-only</a>
+    </div>
+  </footer>
+</body>
+</html>
