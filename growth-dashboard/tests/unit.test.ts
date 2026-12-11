@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { translationKeyParity } from '../src/i18n';
 import { normalizeDashboardData } from '../src/normalize';
 import { extractPlatform, parseAlternativeTo } from '../worker/alternativeto';
@@ -320,6 +320,73 @@ describe('dashboard authentication', () => {
     expect(location.searchParams.get('redirect_uri')).toBe(
       'https://growth.example.test/auth/callback',
     );
+  });
+
+  it('routes Traca CAD login to its own trusted Pages address', async () => {
+    const dashboardUrl = 'https://ismigar.github.io/tracacad/dashboard/';
+    const env = {
+      GITHUB_OAUTH_CLIENT_ID: 'client-id',
+      GITHUB_OAUTH_CLIENT_SECRET: 'client-secret',
+      GITHUB_ALLOWED_LOGIN: 'ismigar',
+      SESSION_SECRET: 'session-secret-with-enough-entropy',
+      TRACACAD_DB: {},
+    } as never;
+    const login = await worker.fetch(new Request(
+      `https://growth.example.test/auth/login?return_to=${encodeURIComponent(dashboardUrl)}`,
+    ), env);
+    const state = new URL(login.headers.get('Location')!).searchParams.get('state')!;
+    expect(state).toMatch(/_tracacad$/);
+
+    const upstream = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ access_token: 'oauth-token' }))
+      .mockResolvedValueOnce(Response.json({ id: 42, login: 'ismigar' }));
+    try {
+      const callback = await worker.fetch(new Request(
+        `https://growth.example.test/auth/callback?code=example&state=${state}`,
+        { headers: { Cookie: login.headers.get('Set-Cookie')!.split(';')[0] } },
+      ), env);
+      expect(callback.headers.get('Location')).toMatch(
+        /^https:\/\/ismigar\.github\.io\/tracacad\/dashboard\/#session=/,
+      );
+    } finally {
+      upstream.mockRestore();
+    }
+  });
+
+  it('protects the Traca CAD API and reads only its own database', async () => {
+    const db = { prepare: vi.fn(() => {
+      const statement = {
+        bind: () => statement,
+        all: async () => ({ results: [] }),
+      };
+      return statement;
+    }) };
+    const gnosi = { prepare: vi.fn() };
+    const secret = 'session-secret-with-enough-entropy';
+    const env = {
+      DB: gnosi,
+      TRACACAD_DB: db,
+      GITHUB_ALLOWED_LOGIN: 'ismigar',
+      SESSION_SECRET: secret,
+    } as never;
+    const url = 'https://growth.example.test/tracacad/api/dashboard';
+    const origin = 'https://ismigar.github.io';
+    const anonymous = await worker.fetch(new Request(url, { headers: { Origin: origin } }), env);
+    expect(anonymous.status).toBe(401);
+    expect(anonymous.headers.get('Access-Control-Allow-Origin')).toBe(origin);
+    expect(db.prepare).not.toHaveBeenCalled();
+
+    const token = await createSessionToken('ismigar', 42, secret);
+    const headers = { Authorization: `Bearer ${token}`, Origin: origin };
+    const data = await worker.fetch(new Request(url, { headers }), env);
+    expect(data.status).toBe(200);
+    expect(db.prepare).toHaveBeenCalledTimes(6);
+    expect(gnosi.prepare).not.toHaveBeenCalled();
+    const marketplace = await worker.fetch(new Request(
+      'https://growth.example.test/tracacad/api/marketplace/submissions',
+      { headers },
+    ), env);
+    expect(marketplace.status).toBe(404);
   });
 
   it('binds the OAuth callback state to a signed short-lived cookie', async () => {

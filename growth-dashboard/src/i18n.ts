@@ -14,6 +14,8 @@ const translations: Record<DashboardLocale, Record<string, string>> = {
   ca: {
     ...marketplaceTranslations.ca,
     'document.title': 'Gnosi · Senyals comunitaris',
+    "source.notConfigured": "Font pendent de configurar.",
+    "alternative.noSnapshot": "Encara no hi ha cap captura de mètriques d’AlternativeTo.",
     'range.7': '7 dies',
     'range.30': '30 dies',
     'range.90': '90 dies',
@@ -125,6 +127,8 @@ const translations: Record<DashboardLocale, Record<string, string>> = {
   es: {
     ...marketplaceTranslations.es,
     'document.title': 'Gnosi · Señales comunitarias',
+    "source.notConfigured": "Fuente pendiente de configurar.",
+    "alternative.noSnapshot": "Aún no hay datos registrados de AlternativeTo.",
     'range.7': '7 días', 'range.30': '30 días', 'range.90': '90 días', 'range.all': 'Todo',
     'metric.redirects': 'Clics AlternativeTo', 'metric.repositoryViews': 'Visitas GitHub', 'metric.releaseViews': 'Visitas a releases', 'metric.downloads': 'Instaladores',
     'common.na': 'N/D', 'common.period': 'en el período',
@@ -149,6 +153,8 @@ const translations: Record<DashboardLocale, Record<string, string>> = {
   en: {
     ...marketplaceTranslations.en,
     'document.title': 'Gnosi · Community signals',
+    "source.notConfigured": "This source has not been configured.",
+    "alternative.noSnapshot": "No AlternativeTo metrics have been recorded yet.",
     'range.7': '7 days', 'range.30': '30 days', 'range.90': '90 days', 'range.all': 'All',
     'metric.redirects': 'AlternativeTo clicks', 'metric.repositoryViews': 'GitHub views', 'metric.releaseViews': 'Release views', 'metric.downloads': 'Installers',
     'common.na': 'N/A', 'common.period': 'in the period',
@@ -173,6 +179,8 @@ const translations: Record<DashboardLocale, Record<string, string>> = {
   fr: {
     ...marketplaceTranslations.fr,
     "document.title": "Gnosi · Signaux communautaires",
+    "source.notConfigured": "Cette source reste à configurer.",
+    "alternative.noSnapshot": "Aucune mesure AlternativeTo n’a encore été enregistrée.",
     "range.7": "7 jours",
     "range.30": "30 jours",
     "range.90": "90 jours",
