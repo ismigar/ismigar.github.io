@@ -5,6 +5,7 @@ export interface Env {
   GITHUB_OWNER: string;
   GITHUB_REPO: string;
   GITHUB_TOKEN?: string;
+  TRACACAD_GITHUB_TOKEN?: string;
   GITHUB_WEBHOOK_SECRET?: string;
   ALTERNATIVETO_URL: string;
   JINA_API_KEY?: string;
