@@ -70,3 +70,64 @@ for (const [legacy, target] of [
     assert.ok(read(target.slice(1) + (target.endsWith('/') ? 'index.html' : '')).startsWith('<!'));
   });
 }
+
+function chooseLanguage({
+  address = "https://ismigar.github.io/gnosi/?q=x#download",
+  languages = ["fr-CA"],
+  saved,
+  storageDisabled = false,
+} = {}) {
+  const location = new URL(address);
+  const links = ["ca", "en", "es", "fr"].map(locale => ({
+    hreflang: locale,
+    href: new URL(locale === "en" ? "index.html" : `index.${locale}.html`, location).href,
+    addEventListener(_type, listener) { this.choose = listener; },
+  }));
+  let redirected, stored;
+  location.replace = target => { redirected = target; };
+
+  vm.runInNewContext(read("language-picker.js"), {
+    URL, location,
+    navigator: { languages },
+    localStorage: {
+      getItem() {
+        if (storageDisabled) throw new Error("storage disabled");
+        return saved;
+      },
+      setItem(key, value) { stored = [key, value]; },
+    },
+    document: {
+      documentElement: { lang: location.pathname.match(/index\.(ca|es|fr)\.html$/)?.[1] || "en" },
+      querySelector: () => ({ querySelectorAll: () => links, addEventListener() {} }),
+      addEventListener() {},
+    },
+  });
+  return { redirected, links, stored: () => stored };
+}
+
+test("site entry points use the first supported browser language and retain the URL context", () => {
+  const gnosi = chooseLanguage({ languages: ["de-DE", "fr-CA", "es"] });
+  assert.equal(gnosi.redirected, "https://ismigar.github.io/gnosi/index.fr.html?q=x#download");
+  const traca = chooseLanguage({
+    address: "https://ismigar.github.io/tracacad/#features",
+    languages: ["ca-ES"],
+    storageDisabled: true,
+  });
+  assert.equal(traca.redirected, "https://ismigar.github.io/tracacad/index.ca.html#features");
+  assert.equal(chooseLanguage({ languages: ["de-DE"] }).redirected, undefined);
+});
+
+test("explicit locale URLs win and menu choices are remembered per site", () => {
+  for (const file of ["index.html", "index.es.html"]) {
+    const address = `https://ismigar.github.io/tracacad/${file}#features`;
+    const choice = chooseLanguage({ address, saved: "ca" });
+    assert.equal(choice.redirected, undefined);
+    const english = choice.links.find(link => link.hreflang === "en");
+    english.choose();
+    assert.equal(english.href, "https://ismigar.github.io/tracacad/index.html#features");
+    assert.deepEqual(choice.stored(), ["site-language:/tracacad/", "en"]);
+  }
+  assert.equal(chooseLanguage({ saved: "es" }).redirected,
+    "https://ismigar.github.io/gnosi/index.es.html?q=x#download");
+  assert.equal(chooseLanguage({ saved: "en" }).redirected, undefined);
+});

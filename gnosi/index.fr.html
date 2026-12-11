@@ -27,23 +27,13 @@
     <link rel="alternate" hreflang="x-default" href="https://ismigar.github.io/gnosi/" />
     <link rel="stylesheet" href="/styles.css?v=1.0.6" />
     <link rel="stylesheet" href="/shell.css" />
+    <link rel="stylesheet" href="/language-picker.css">
+    <script src="/language-picker.js" defer></script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script src="/analytics.js"></script>
     <script src="/navigation.js" defer></script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Gnosi","applicationCategory":"EducationalApplication","operatingSystem":"macOS, Windows, Linux","url":"https://ismigar.github.io/gnosi/index.fr.html","downloadUrl":"https://ismigar.github.io/gnosi/download/index.fr.html","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
-    </script>
-    <script>
-      (function () {
-        var language = navigator.language || navigator.userLanguage || "en";
-        var path = window.location.pathname;
-        var directVisit = !document.referrer || !document.referrer.includes(window.location.hostname);
-        if (window.location.protocol !== "file:" && directVisit && (path.endsWith("index.html") || path === "/" || path.endsWith("/"))) {
-          if (language.startsWith("ca")) window.location.replace("index.ca.html");
-          if (language.startsWith("es")) window.location.replace("index.es.html");
-          if (language.startsWith("fr")) window.location.replace("index.fr.html");
-        }
-      })();
     </script>
   </head>
   <body>
@@ -61,9 +51,15 @@
           <a href="/gnosi/learn/fr/" target="_blank" rel="noopener noreferrer">Apprendre</a><a href="/gnosi/engineering/">Documentation (EN)</a>
           <a href="https://github.com/ismigar/Gnosi" target="_blank" rel="noreferrer">GitHub</a>
         </div>
-        <div class="lang-switch" aria-label="Langue">
-          <a href="/gnosi/index.html">EN</a><a href="/gnosi/index.ca.html">CA</a><a href="/gnosi/index.es.html">ES</a><span class="active" aria-current="true">FR</span>
-        </div>
+        <details class="locale-picker lang-switch">
+          <summary aria-label="Langue: Français"><span lang="fr">Français</span></summary>
+          <ul>
+            <li><a href="index.ca.html" hreflang="ca" lang="ca">Català</a></li>
+            <li><a href="index.html" hreflang="en" lang="en">English</a></li>
+            <li><a href="index.es.html" hreflang="es" lang="es">Español</a></li>
+            <li><a href="index.fr.html" hreflang="fr" lang="fr" aria-current="page">Français</a></li>
+          </ul>
+        </details>
       </div>
     </nav>
 

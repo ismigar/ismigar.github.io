@@ -48,23 +48,26 @@ class ResponsiveContractTests(unittest.TestCase):
         self.assertIn("@media (prefers-reduced-motion: reduce)", shell_styles)
 
     def test_locales_share_language_order_and_active_state_contract(self):
-        for filename, locale in (
-            ("index.html", "EN"),
-            ("index.ca.html", "CA"),
-            ("index.es.html", "ES"),
-            ("index.fr.html", "FR"),
-        ):
-            source = (ROOT / "gnosi" / filename).read_text(encoding="utf-8")
-            language_menu = source.split('<div class="lang-switch"', 1)[1].split(
-                "</div>", 1
-            )[0]
-            with self.subTest(filename=filename):
-                self.assertLess(language_menu.index("EN"), language_menu.index("CA"))
-                self.assertLess(language_menu.index("CA"), language_menu.index("ES"))
-                self.assertIn(
-                    f'<span class="active" aria-current="true">{locale}</span>',
-                    language_menu,
-                )
+        names = {"ca": "Català", "en": "English", "es": "Español", "fr": "Français"}
+        for site in ("gnosi", "tracacad"):
+            for locale, name in names.items():
+                filename = "index.html" if locale == "en" else f"index.{locale}.html"
+                source = (ROOT / site / filename).read_text(encoding="utf-8")
+                picker = source.split('<details class="locale-picker', 1)[1].split(
+                    "</details>", 1
+                )[0]
+                with self.subTest(site=site, locale=locale):
+                    self.assertIn(f'<span lang="{locale}">{name}</span>', picker)
+                    self.assertEqual(picker.count('aria-current="page"'), 1)
+                    self.assertIn(f'aria-current="page">{name}</a>', picker)
+                    option_positions = []
+                    for option, label in names.items():
+                        target = "index.html" if option == "en" else f"index.{option}.html"
+                        active = ' aria-current="page"' if option == locale else ""
+                        option_positions.append(picker.index(
+                            f'<a href="{target}" hreflang="{option}" lang="{option}"{active}>{label}</a>'
+                        ))
+                    self.assertEqual(option_positions, sorted(option_positions))
 
     def test_research_first_download_contract_is_localized(self):
         expected_headlines = {
