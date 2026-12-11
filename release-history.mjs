@@ -99,7 +99,7 @@ async function refreshHistory() {
   const [catalog, translation, snapshot] = await Promise.all([
     getJson(`${SOURCE}src/features/control-center/releases/releases.json`),
     getJson(`${SOURCE}src/shared/i18n/locales/${locale}/translation.json`),
-    getJson('data/release-history.json'),
+    getJson(new URL('./data/release-history.json', import.meta.url)),
   ]);
   const cards = published.map(release => releaseCard(localizedRelease(release, catalog, translation), snapshot.labels[locale]));
   container.replaceChildren(...cards);

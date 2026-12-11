@@ -18,10 +18,10 @@ class ResponsiveContractTests(unittest.TestCase):
 
     def test_localized_pages_share_accessible_mobile_navigation(self):
         for filename, accessible_name in LOCALIZED_PAGES.items():
-            source = (ROOT / filename).read_text(encoding="utf-8")
+            source = (ROOT / "gnosi" / filename).read_text(encoding="utf-8")
             with self.subTest(filename=filename):
-                self.assertIn('src="navigation.js" defer', source)
-                self.assertIn('href="shell.css"', source)
+                self.assertIn('src="/navigation.js" defer', source)
+                self.assertIn('href="/shell.css"', source)
                 self.assertIn('class="nav-toggle"', source)
                 self.assertIn('aria-expanded="false"', source)
                 self.assertIn('aria-controls="site-navigation"', source)
@@ -54,7 +54,7 @@ class ResponsiveContractTests(unittest.TestCase):
             ("index.es.html", "ES"),
             ("index.fr.html", "FR"),
         ):
-            source = (ROOT / filename).read_text(encoding="utf-8")
+            source = (ROOT / "gnosi" / filename).read_text(encoding="utf-8")
             language_menu = source.split('<div class="lang-switch"', 1)[1].split(
                 "</div>", 1
             )[0]
@@ -75,7 +75,7 @@ class ResponsiveContractTests(unittest.TestCase):
         }
 
         for filename, headline in expected_headlines.items():
-            source = (ROOT / filename).read_text(encoding="utf-8")
+            source = (ROOT / "gnosi" / filename).read_text(encoding="utf-8")
             locale = "en" if filename == "index.html" else filename[6:8]
             with self.subTest(filename=filename):
                 self.assertIn(f"<h1>{headline}</h1>", source)
@@ -84,7 +84,7 @@ class ResponsiveContractTests(unittest.TestCase):
                 self.assertIn('id="community"', source)
                 self.assertIn('class="product-shot"', source)
                 self.assertIn('assets/gnosi-app-dashboard-ca.png', source)
-                self.assertIn('href="download/', source)
+                self.assertIn('href="/gnosi/download/', source)
                 self.assertIn('data-download-kind="desktop"', source)
                 self.assertIn(f'data-locale="{locale}"', source)
                 self.assertLess(
@@ -101,7 +101,7 @@ class ResponsiveContractTests(unittest.TestCase):
         }
 
         for filename, video_asset in expected_assets.items():
-            source = (ROOT / filename).read_text(encoding="utf-8")
+            source = (ROOT / "gnosi" / filename).read_text(encoding="utf-8")
             with self.subTest(filename=filename):
                 self.assertIn('id="demo"', source)
                 self.assertIn('href="#demo"', source)
@@ -127,13 +127,14 @@ class ResponsiveContractTests(unittest.TestCase):
 
     def test_download_chooser_is_localized_and_platform_specific(self):
         for filename in ("index.html", "index.ca.html", "index.es.html", "index.fr.html"):
-            source = (ROOT / "download" / filename).read_text(encoding="utf-8")
+            source = (ROOT / "gnosi" / "download" / filename).read_text(encoding="utf-8")
             with self.subTest(filename=filename):
                 self.assertIn('data-release-asset="mac-arm"', source)
                 self.assertIn('data-release-asset="mac-intel"', source)
                 self.assertIn('data-release-asset="windows"', source)
                 self.assertIn('data-release-asset="linux"', source)
-                self.assertEqual(source.count('data-download-kind="installer"'), 4)
+                self.assertIn('data-release-asset="linux-x64"', source)
+                self.assertEqual(source.count('data-download-kind="installer"'), 5)
                 self.assertIn('id="release-status"', source)
 
         script = (ROOT / "download.js").read_text(encoding="utf-8")
