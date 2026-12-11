@@ -5,6 +5,6 @@ export default defineConfig(({ mode }) => ({
   plugins: [react()],
   build: {
     outDir: 'dist',
-    sourcemap: mode !== 'tracacad',
+    sourcemap: mode !== 'tracacad' && mode !== 'gnosi-pages',
   },
 }));

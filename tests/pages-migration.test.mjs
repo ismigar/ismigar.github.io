@@ -131,3 +131,14 @@ test("explicit locale URLs win and menu choices are remembered per site", () => 
     "https://ismigar.github.io/gnosi/index.es.html?q=x#download");
   assert.equal(chooseLanguage({ saved: "en" }).redirected, undefined);
 });
+
+test('the Gnosi dashboard serves its scripts and styles under the project mount', () => {
+  const page = new URL('../gnosi/dashboard/', import.meta.url);
+  const html = readFileSync(new URL('index.html', page), 'utf8');
+  const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)];
+  assert.equal(assets.length, 2);
+  for (const [, asset] of assets) {
+    assert.match(asset, /^\.\/assets\//);
+    assert.ok(readFileSync(new URL(asset, page)).length > 0);
+  }
+});

@@ -290,6 +290,15 @@ describe('dashboard authentication', () => {
       'https://gnosi.temenosismael.org',
     );
 
+    const pages = await worker.fetch(
+      new Request('https://growth.example.test/api/dashboard', {
+        method: 'OPTIONS',
+        headers: { Origin: 'https://ismigar.github.io' },
+      }),
+      env,
+    );
+    expect(pages.headers.get('Access-Control-Allow-Origin')).toBe('https://ismigar.github.io');
+
     const denied = await worker.fetch(
       new Request('https://growth.example.test/api/dashboard', {
         method: 'OPTIONS',
@@ -320,6 +329,36 @@ describe('dashboard authentication', () => {
     expect(location.searchParams.get('redirect_uri')).toBe(
       'https://growth.example.test/auth/callback',
     );
+  });
+
+  it.each([
+    'https://ismigar.github.io/gnosi/dashboard/',
+    'https://ismigar.github.io/dashboard/',
+  ])('returns Gnosi Pages sessions to the canonical dashboard from %s', async (entryUrl) => {
+    const env = {
+      GITHUB_OAUTH_CLIENT_ID: 'client-id',
+      GITHUB_OAUTH_CLIENT_SECRET: 'client-secret',
+      GITHUB_ALLOWED_LOGIN: 'ismigar',
+      SESSION_SECRET: 'session-secret-with-enough-entropy',
+      DASHBOARD_PUBLIC_URL: 'https://gnosi.temenosismael.org/dashboard/',
+    } as never;
+    const login = await worker.fetch(new Request(
+      `https://growth.example.test/auth/login?return_to=${encodeURIComponent(entryUrl)}`,
+    ), env);
+    const state = new URL(login.headers.get('Location')!).searchParams.get('state')!;
+    expect(state).toMatch(/_gnosi_pages$/);
+    const upstream = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ access_token: 'oauth-token' }))
+      .mockResolvedValueOnce(Response.json({ id: 42, login: 'ismigar' }));
+    try {
+      const callback = await worker.fetch(new Request(
+        `https://growth.example.test/auth/callback?code=example&state=${state}`,
+        { headers: { Cookie: login.headers.get('Set-Cookie')!.split(';')[0] } },
+      ), env);
+      expect(callback.headers.get('Location')?.startsWith('https://ismigar.github.io/gnosi/dashboard/#session=')).toBe(true);
+    } finally {
+      upstream.mockRestore();
+    }
   });
 
   it.each([

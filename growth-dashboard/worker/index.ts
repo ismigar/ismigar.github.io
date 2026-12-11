@@ -1,8 +1,11 @@
 import {
+  GNOSI_LEGACY_PAGES_DASHBOARD,
+  GNOSI_PAGES_DASHBOARD,
+  GNOSI_PAGES_ORIGIN,
   TRACACAD_CUSTOM_DASHBOARD,
   TRACACAD_CUSTOM_ORIGIN,
   TRACACAD_PAGES_DASHBOARD,
-} from '../tracacad-addresses';
+} from '../dashboard-addresses';
 import { buildDashboard } from './metrics';
 import {
   decideMarketplaceSubmission,
@@ -92,9 +95,14 @@ async function login(request: Request, env: Env): Promise<Response> {
   if (!config) return json({ error: 'GitHub OAuth is not configured' }, 503);
   const requestedReturnTo = new URL(request.url).searchParams.get('return_to');
   const dashboardUrl = publicDashboardUrl(env);
-  const usePublicDashboard = Boolean(dashboardUrl && requestedReturnTo === dashboardUrl);
-  const tracaReturn = env.TRACACAD_DB && tracaOAuthReturns.find(({ url }) => url === requestedReturnTo);
-  const publicSuffix = tracaReturn ? tracaReturn.suffix : usePublicDashboard ? '_public' : '';
+  const publicReturns = [
+    { url: dashboardUrl, suffix: '_public' },
+    { url: GNOSI_PAGES_DASHBOARD, suffix: '_gnosi_pages' },
+    { url: GNOSI_LEGACY_PAGES_DASHBOARD, suffix: '_gnosi_pages' },
+    ...(env.TRACACAD_DB ? tracaOAuthReturns : []),
+  ];
+  const returnTarget = publicReturns.find(({ url }) => url && url === requestedReturnTo);
+  const publicSuffix = returnTarget?.suffix ?? '';
   const state = `${crypto.randomUUID()}${publicSuffix}`;
   const authorize = new URL('https://github.com/login/oauth/authorize');
   authorize.searchParams.set('client_id', config.clientId);
@@ -143,10 +151,12 @@ async function oauthCallback(request: Request, env: Env): Promise<Response> {
     return json({ error: 'This GitHub account is not allowed' }, 403);
   }
   const sessionToken = await createSessionToken(loginName, user.id, config.sessionSecret);
-  const tracaReturn = env.TRACACAD_DB && tracaOAuthReturns.find(({ suffix }) => state.endsWith(suffix));
-  const dashboardUrl = tracaReturn
-    ? tracaReturn.url
-    : state.endsWith('_public') ? publicDashboardUrl(env) : null;
+  const publicReturns = [
+    { url: publicDashboardUrl(env), suffix: '_public' },
+    { url: GNOSI_PAGES_DASHBOARD, suffix: '_gnosi_pages' },
+    ...(env.TRACACAD_DB ? tracaOAuthReturns : []),
+  ];
+  const dashboardUrl = publicReturns.find(({ suffix }) => state.endsWith(suffix))?.url;
   const location = dashboardUrl
     ? `${dashboardUrl}#session=${encodeURIComponent(sessionToken)}`
     : '/';
@@ -540,9 +550,10 @@ export default {
     const response = await pending.catch((error) =>
       json({ error: error instanceof Error ? error.message : 'Unexpected error' }, 500),
     );
-    const dashboardUrl = traca && request.headers.get('Origin') === TRACACAD_CUSTOM_ORIGIN
-      ? TRACACAD_CUSTOM_DASHBOARD
-      : publicDashboardUrl(traca ?? env);
+    const origin = request.headers.get('Origin');
+    let dashboardUrl = publicDashboardUrl(traca ?? env);
+    if (traca && origin === TRACACAD_CUSTOM_ORIGIN) dashboardUrl = TRACACAD_CUSTOM_DASHBOARD;
+    if (!isTraca && origin === GNOSI_PAGES_ORIGIN) dashboardUrl = GNOSI_PAGES_DASHBOARD;
     return withCors(request, dashboardUrl, response);
   },
   async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext) {
