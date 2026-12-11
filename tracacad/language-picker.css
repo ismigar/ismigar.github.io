@@ -1,0 +1,77 @@
+.locale-picker {
+  --locale-bg: var(--gnosi-shell-card, var(--panel));
+  --locale-border: var(--gnosi-shell-line, var(--border));
+  --locale-ink: var(--gnosi-shell-ink, var(--text));
+  --locale-highlight: var(--gnosi-shell-accent, var(--primary));
+  --locale-focus: var(--gnosi-shell-primary, var(--accent));
+  color: var(--locale-ink);
+  display: block;
+  font-size: .9rem;
+  font-weight: 650;
+  position: relative;
+  z-index: 1;
+}
+
+.locale-picker summary {
+  align-items: center;
+  background: var(--locale-bg);
+  border: 1px solid var(--locale-border);
+  border-radius: .55rem;
+  cursor: pointer;
+  display: flex;
+  gap: .75rem;
+  justify-content: space-between;
+  list-style: none;
+  min-height: 44px;
+  padding: .35rem .7rem;
+}
+
+.locale-picker summary::-webkit-details-marker { display: none; }
+
+.locale-picker summary::after {
+  border-block-end: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  content: "";
+  height: .45rem;
+  margin-block-start: -.2rem;
+  transform: rotate(45deg);
+  width: .45rem;
+}
+
+.locale-picker[open] summary::after {
+  margin-block-start: .2rem;
+  transform: rotate(225deg);
+}
+
+.locale-picker ul {
+  background: var(--locale-bg);
+  border: 1px solid var(--locale-border);
+  border-radius: .55rem;
+  box-shadow: 0 .6rem 1.5rem rgb(0 0 0 / 18%);
+  inset-block-start: calc(100% + .35rem);
+  inset-inline-end: 0;
+  list-style: none;
+  margin: 0;
+  min-width: max(100%, 8.5rem);
+  padding: .25rem;
+  position: absolute;
+}
+
+.locale-picker li a {
+  align-items: center;
+  border-radius: .35rem;
+  color: inherit;
+  display: flex;
+  min-height: 44px;
+  padding-inline: .5rem;
+  text-decoration: none;
+}
+
+.locale-picker a:hover, .locale-picker a[aria-current="page"] {
+  background: var(--locale-highlight);
+}
+
+.locale-picker summary:focus-visible, .locale-picker li a:focus-visible {
+  outline: 2px solid var(--locale-focus);
+  outline-offset: 2px;
+}
