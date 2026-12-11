@@ -322,8 +322,10 @@ describe('dashboard authentication', () => {
     );
   });
 
-  it('routes Traca CAD login to its own trusted Pages address', async () => {
-    const dashboardUrl = 'https://ismigar.github.io/tracacad/dashboard/';
+  it.each([
+    ['https://ismigar.github.io/tracacad/dashboard/', '_tracacad'],
+    ['https://tracacad.temenosismael.org/dashboard/', '_tracacad_domain'],
+  ])('returns signed Traca CAD sessions only to the requested trusted dashboard %s', async (dashboardUrl, suffix) => {
     const env = {
       GITHUB_OAUTH_CLIENT_ID: 'client-id',
       GITHUB_OAUTH_CLIENT_SECRET: 'client-secret',
@@ -335,7 +337,7 @@ describe('dashboard authentication', () => {
       `https://growth.example.test/auth/login?return_to=${encodeURIComponent(dashboardUrl)}`,
     ), env);
     const state = new URL(login.headers.get('Location')!).searchParams.get('state')!;
-    expect(state).toMatch(/_tracacad$/);
+    expect(state.endsWith(suffix)).toBe(true);
 
     const upstream = vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(Response.json({ access_token: 'oauth-token' }))
@@ -345,9 +347,7 @@ describe('dashboard authentication', () => {
         `https://growth.example.test/auth/callback?code=example&state=${state}`,
         { headers: { Cookie: login.headers.get('Set-Cookie')!.split(';')[0] } },
       ), env);
-      expect(callback.headers.get('Location')).toMatch(
-        /^https:\/\/ismigar\.github\.io\/tracacad\/dashboard\/#session=/,
-      );
+      expect(callback.headers.get('Location')?.startsWith(`${dashboardUrl}#session=`)).toBe(true);
     } finally {
       upstream.mockRestore();
     }
@@ -374,6 +374,15 @@ describe('dashboard authentication', () => {
     const anonymous = await worker.fetch(new Request(url, { headers: { Origin: origin } }), env);
     expect(anonymous.status).toBe(401);
     expect(anonymous.headers.get('Access-Control-Allow-Origin')).toBe(origin);
+    const customOrigin = 'https://tracacad.temenosismael.org';
+    for (const [requestOrigin, allowed] of [[customOrigin, customOrigin], [`${customOrigin}.example`, null]]) {
+      const preflight = await worker.fetch(new Request(url, {
+        method: 'OPTIONS',
+        headers: { Origin: requestOrigin! },
+      }), env);
+      expect(preflight.status).toBe(204);
+      expect(preflight.headers.get('Access-Control-Allow-Origin')).toBe(allowed);
+    }
     expect(db.prepare).not.toHaveBeenCalled();
 
     const token = await createSessionToken('ismigar', 42, secret);

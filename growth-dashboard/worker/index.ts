@@ -1,3 +1,8 @@
+import {
+  TRACACAD_CUSTOM_DASHBOARD,
+  TRACACAD_CUSTOM_ORIGIN,
+  TRACACAD_PAGES_DASHBOARD,
+} from '../tracacad-addresses';
 import { buildDashboard } from './metrics';
 import {
   decideMarketplaceSubmission,
@@ -28,7 +33,10 @@ import {
 } from './sync';
 import type { Env } from './types';
 
-const TRACACAD_DASHBOARD_URL = 'https://ismigar.github.io/tracacad/dashboard/';
+const tracaOAuthReturns = [
+  { url: TRACACAD_PAGES_DASHBOARD, suffix: '_tracacad' },
+  { url: TRACACAD_CUSTOM_DASHBOARD, suffix: '_tracacad_domain' },
+];
 
 function tracaCadEnvironment(env: Env): Env | null {
   if (!env.TRACACAD_DB) return null;
@@ -38,7 +46,7 @@ function tracaCadEnvironment(env: Env): Env | null {
     GITHUB_REPO: 'TracaCAD',
     GITHUB_TOKEN: env.TRACACAD_GITHUB_TOKEN,
     DASHBOARD_START_DATE: '2026-12-09',
-    DASHBOARD_PUBLIC_URL: TRACACAD_DASHBOARD_URL,
+    DASHBOARD_PUBLIC_URL: TRACACAD_PAGES_DASHBOARD,
   };
 }
 
@@ -85,9 +93,8 @@ async function login(request: Request, env: Env): Promise<Response> {
   const requestedReturnTo = new URL(request.url).searchParams.get('return_to');
   const dashboardUrl = publicDashboardUrl(env);
   const usePublicDashboard = Boolean(dashboardUrl && requestedReturnTo === dashboardUrl);
-  const publicSuffix = requestedReturnTo === TRACACAD_DASHBOARD_URL && env.TRACACAD_DB
-    ? '_tracacad'
-    : usePublicDashboard ? '_public' : '';
+  const tracaReturn = env.TRACACAD_DB && tracaOAuthReturns.find(({ url }) => url === requestedReturnTo);
+  const publicSuffix = tracaReturn ? tracaReturn.suffix : usePublicDashboard ? '_public' : '';
   const state = `${crypto.randomUUID()}${publicSuffix}`;
   const authorize = new URL('https://github.com/login/oauth/authorize');
   authorize.searchParams.set('client_id', config.clientId);
@@ -136,8 +143,9 @@ async function oauthCallback(request: Request, env: Env): Promise<Response> {
     return json({ error: 'This GitHub account is not allowed' }, 403);
   }
   const sessionToken = await createSessionToken(loginName, user.id, config.sessionSecret);
-  const dashboardUrl = state.endsWith('_tracacad') && env.TRACACAD_DB
-    ? TRACACAD_DASHBOARD_URL
+  const tracaReturn = env.TRACACAD_DB && tracaOAuthReturns.find(({ suffix }) => state.endsWith(suffix));
+  const dashboardUrl = tracaReturn
+    ? tracaReturn.url
     : state.endsWith('_public') ? publicDashboardUrl(env) : null;
   const location = dashboardUrl
     ? `${dashboardUrl}#session=${encodeURIComponent(sessionToken)}`
@@ -503,9 +511,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   return env.ASSETS.fetch(request);
 }
 
-function withCors(request: Request, env: Env, response: Response): Response {
+function withCors(request: Request, dashboardUrl: string | null, response: Response): Response {
   const requestOrigin = request.headers.get('Origin');
-  const dashboardUrl = publicDashboardUrl(env);
   if (!requestOrigin || !dashboardUrl || requestOrigin !== new URL(dashboardUrl).origin) {
     return response;
   }
@@ -533,7 +540,10 @@ export default {
     const response = await pending.catch((error) =>
       json({ error: error instanceof Error ? error.message : 'Unexpected error' }, 500),
     );
-    return withCors(request, traca ?? env, response);
+    const dashboardUrl = traca && request.headers.get('Origin') === TRACACAD_CUSTOM_ORIGIN
+      ? TRACACAD_CUSTOM_DASHBOARD
+      : publicDashboardUrl(traca ?? env);
+    return withCors(request, dashboardUrl, response);
   },
   async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext) {
     if (controller.cron === '5 */6 * * *') {

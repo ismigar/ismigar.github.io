@@ -122,8 +122,10 @@ the private dashboard into a blank page.
 
 ## Traca CAD
 
-The private Traca CAD shell at `https://ismigar.github.io/tracacad/dashboard/`
-uses the same dashboard and GitHub sign-in. Its API lives under
+The private Traca CAD shell is served at
+`https://tracacad.temenosismael.org/dashboard/` and
+`https://ismigar.github.io/tracacad/dashboard/`. Both use the same dashboard
+and GitHub sign-in. Relative asset paths support the two deployment paths. Its API lives under
 `/tracacad/api/` on the existing Worker and uses a separate D1 binding,
 `TRACACAD_DB`. The Worker reads issues, pull requests, releases and repository
 metrics from `ismigar/TracaCAD`. The optional Worker secret `TRACACAD_GITHUB_TOKEN` must have repository

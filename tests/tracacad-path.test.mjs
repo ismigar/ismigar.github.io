@@ -19,3 +19,14 @@ for (const suffix of ['', '.ca', '.es', '.fr']) {
 test('Traca CAD has only one published directory', () => {
   assert.equal(existsSync(new URL('traca/', root)), false);
 });
+
+test('dashboard assets resolve under GitHub Pages and the custom-domain proxy', () => {
+  const page = new URL('tracacad/dashboard/', root);
+  const html = readFileSync(new URL('index.html', page), 'utf8');
+  const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)];
+  assert.equal(assets.length, 2);
+  for (const [, asset] of assets) {
+    assert.match(asset, /^\.\/assets\//);
+    assert.ok(existsSync(new URL(asset, page)));
+  }
+});

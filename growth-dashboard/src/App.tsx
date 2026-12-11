@@ -1,3 +1,8 @@
+import {
+  TRACACAD_CUSTOM_DASHBOARD,
+  TRACACAD_CUSTOM_ORIGIN,
+  TRACACAD_PAGES_DASHBOARD,
+} from '../tracacad-addresses';
 import { useEffect, useMemo, useState } from 'react';
 import { MarketplacePanel } from './MarketplacePanel';
 import { demoData } from './demo';
@@ -57,9 +62,11 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<Response>
     } catch {
       // Session storage can be unavailable in hardened browser modes.
     }
-    const returnTo = isTraca
-      ? 'https://ismigar.github.io/tracacad/dashboard/'
-      : `${window.location.origin}${window.location.pathname}`;
+    const { origin, pathname } = window.location;
+    const tracaDashboard = origin === TRACACAD_CUSTOM_ORIGIN
+      ? TRACACAD_CUSTOM_DASHBOARD
+      : TRACACAD_PAGES_DASHBOARD;
+    const returnTo = isTraca ? tracaDashboard : `${origin}${pathname}`;
     window.location.replace(
       `${API_ORIGIN}/auth/login?return_to=${encodeURIComponent(returnTo)}`,
     );
