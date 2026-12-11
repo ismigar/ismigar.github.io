@@ -16,6 +16,12 @@
 			"database_name": "gnosi-growth",
 			"database_id": "78b0808f-81fe-470a-804c-99a5173b9347",
 			"migrations_dir": "migrations"
+		},
+		{
+			"binding": "TRACACAD_DB",
+			"database_name": "tracacad-growth",
+			"database_id": "a1636cbe-3800-47b1-8172-4f5fdcd16b39",
+			"migrations_dir": "migrations"
 		}
 	],
 	"triggers": {
