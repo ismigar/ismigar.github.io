@@ -133,7 +133,8 @@ class ResponsiveContractTests(unittest.TestCase):
                 self.assertIn('data-release-asset="mac-intel"', source)
                 self.assertIn('data-release-asset="windows"', source)
                 self.assertIn('data-release-asset="linux"', source)
-                self.assertEqual(source.count('data-download-kind="installer"'), 4)
+                self.assertIn('data-release-asset="linux-x64"', source)
+                self.assertEqual(source.count('data-download-kind="installer"'), 5)
                 self.assertIn('id="release-status"', source)
 
         script = (ROOT / "download.js").read_text(encoding="utf-8")

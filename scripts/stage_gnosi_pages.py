@@ -13,12 +13,14 @@ ENTRY_POINTS = tuple(sorted(
 PAGES = {p.relative_to(ROOT).as_posix() for p in ENTRY_POINTS}
 ATTR = re.compile(r'''((?:href|src|poster|content)=)(["'])([^"']+)\2''')
 
-def url_for(path):
+def url_for(url):
+    parts = urlsplit(url)
+    path = parts.path
     if path == '/':
-        return '/gnosi/'
-    if path.lstrip('/') in PAGES or (path.lstrip('/') + 'index.html') in PAGES:
-        return '/gnosi' + path
-    return path
+        path = '/gnosi/'
+    elif path.lstrip('/') in PAGES or (path.lstrip('/') + 'index.html') in PAGES:
+        path = '/gnosi' + path
+    return parts._replace(path=path).geturl()
 
 def relocate(value, source):
     if value.startswith('https://gnosi.temenosismael.org/'):

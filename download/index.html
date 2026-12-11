@@ -17,7 +17,7 @@
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <script src="../analytics.js"></script>
     <script src="../navigation.js" defer></script>
-    <script src="../download.js?v=3.0.4" defer></script>
+    <script src="../download.js?v=picker-1" defer></script>
   </head>
   <body>
     <nav class="navbar" aria-label="Main navigation">
@@ -33,15 +33,16 @@
     <main class="download-page">
       <section class="download-hero">
         <span class="badge agpl">Free · Open source · Local-first</span>
-        <h1>Your download is about to start…</h1>
-        <p>If it doesn't begin automatically in a few seconds, click the button below. The desktop app includes the Gnosi backend with no Docker or cloud account required.</p>
-        <span class="release-status" id="release-status" role="status">Finding the installer for your system…</span>
+        <h1>Download Gnosi</h1>
+        <p>The desktop app includes the Gnosi backend, with no Docker or cloud account required.</p>
+        <span class="release-status" id="release-status" role="status">Choose the installer for your operating system and processor.</span>
       </section>
       <section class="platform-grid" aria-label="Gnosi installers">
         <article class="platform-card" data-platform-card="mac-arm"><span class="recommended-tag"></span><h2>Mac · Apple Silicon</h2><p>For Macs with an M1, M2, M3, M4 or newer Apple chip.</p><a class="btn btn-primary" href="https://github.com/ismigar/Gnosi/releases/latest" data-release-asset="mac-arm" data-download-kind="installer" data-platform="mac-arm" data-locale="en">Open latest release</a></article>
         <article class="platform-card" data-platform-card="mac-intel"><span class="recommended-tag"></span><h2>Mac · Intel</h2><p>For Intel-based Macs. Check About This Mac if you are unsure.</p><a class="btn btn-primary" href="https://github.com/ismigar/Gnosi/releases/latest" data-release-asset="mac-intel" data-download-kind="installer" data-platform="mac-intel" data-locale="en">Open latest release</a></article>
         <article class="platform-card" data-platform-card="windows"><span class="recommended-tag"></span><h2>Windows</h2><p>Installer for current 64-bit Windows computers.</p><a class="btn btn-primary" href="https://github.com/ismigar/Gnosi/releases/latest" data-release-asset="windows" data-download-kind="installer" data-platform="windows" data-locale="en">Open latest release</a></article>
-        <article class="platform-card" data-platform-card="linux"><span class="recommended-tag"></span><h2>Linux</h2><p>Portable AppImage for common 64-bit Linux distributions.</p><a class="btn btn-primary" href="https://github.com/ismigar/Gnosi/releases/latest" data-release-asset="linux" data-download-kind="installer" data-platform="linux" data-locale="en">Open latest release</a></article>
+        <article class="platform-card" data-platform-card="linux"><span class="recommended-tag"></span><h2>Linux · ARM64</h2><p>Portable AppImage for Linux on ARM64 (AArch64). Not for Intel or AMD processors.</p><a class="btn btn-primary" href="https://github.com/ismigar/Gnosi/releases/latest" data-release-asset="linux" data-download-kind="installer" data-platform="linux" data-locale="en">Open latest release</a></article>
+        <article class="platform-card" data-platform-card="linux-x64"><span class="recommended-tag"></span><h2>Linux · x86-64</h2><p>Portable AppImage for Intel and AMD 64-bit processors.</p><a class="btn btn-primary" href="https://github.com/ismigar/Gnosi/releases/latest" data-release-asset="linux-x64" data-download-kind="installer" data-platform="linux-x64" data-locale="en">Open latest release</a></article>
       </section>
       <section class="download-note"><div><h2>Unsigned beta builds</h2><p>The current builds may trigger an operating-system warning. On macOS, use right-click → Open the first time. Source code and release notes remain public on GitHub.</p></div><a class="btn btn-secondary" href="https://github.com/ismigar/Gnosi/releases/latest" target="_blank" rel="noreferrer">Release notes and other assets</a></section>
     </main>
