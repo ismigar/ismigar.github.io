@@ -263,6 +263,7 @@ export function buildDashboard(
       rating: altLatest('rating'),
     },
     sponsors: {
+      visits: sumMetric(currentRows, 'support_visits'),
       active: activeSponsors.length,
       started: sponsorStarts,
       cancelled: sponsorEnds,

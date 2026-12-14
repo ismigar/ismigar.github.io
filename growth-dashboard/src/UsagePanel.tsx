@@ -1,3 +1,4 @@
+import { ActivityHistory } from './SupportVisits';
 import type { Usage } from './types';
 import type { DashboardLocale } from './i18n';
 
@@ -22,6 +23,7 @@ export function UsagePanel({usage, locale}: {usage?: Usage; locale: DashboardLoc
           <div key={i}><dt>{metrics[i]}</dt><dd>{number.format(v)}</dd></div>)}
       </dl>
       <p>{monthly} · Windows {number.format(usage.windows)} · macOS {number.format(usage.macos)} · Linux {number.format(usage.linux)}</p>
+      <ActivityHistory locale={locale} history={usage.history} />
       <div className="usage-return">
         <strong>{returns}</strong>
         {usage.eligible > 0 ? <>

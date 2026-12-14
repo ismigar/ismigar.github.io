@@ -170,3 +170,13 @@ change can include a downgrade. All 30-day categories may overlap. Retention
 counts installations opting in 37–66 days ago with another report on days
 30–36 after consent, divided by all such opt-ins. These numbers cannot identify
 people, measure nonparticipants or exclude all scripted clients.
+
+## Website sponsorship links
+
+The /go/support/gnosi and /go/support/tracacad routes redirect to the shared
+GitHub Sponsors profile. Each product records one aggregate daily counter in
+metric_snapshots for user-activated browser navigations. Prefetches, HEAD,
+requests without Fetch Metadata and rate-limited visits do not increment it.
+No referring URL or individual event is saved. Website visits can include
+repeat clicks. They do not prove payment. Sponsor totals shown on the Gnosi
+dashboard cover the entire maintainer account. Never sum them across products.

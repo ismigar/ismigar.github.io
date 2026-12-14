@@ -159,9 +159,11 @@ test('shows only mature returns and distinguishes missing data', async ({page}) 
   await page.goto('/');
   await expect(page.locator('.usage-panel')).toContainText('Dades no disponibles');
   await page.route('**/api/dashboard?**', route => route.fulfill({ json: {
-    ...demoData, usage: { today: '2026-12-14', eligible: 4, retained: 1, monthly: 23, macos: 23 },
+    ...demoData, usage: { today: '2026-12-14', eligible: 4, retained: 1, monthly: 23, macos: 23, history: [{date:'2026-12-14',count:3}] },
   }}));
   await page.reload();
+  await expect(page.locator('.usage-history [role=img]')).toHaveAttribute('title','2026-12-14 · 3');
+  await expect(page.locator('.support-visits a')).toHaveAttribute('href','https://github.com/sponsors/ismigar');
   await expect(page.locator('.usage-return')).toContainText('(1/4)');
   await expect(page.locator('.usage-panel')).toContainText('macOS 23');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

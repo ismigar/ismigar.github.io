@@ -17,6 +17,7 @@ export interface TimelinePoint {
 
 export interface Usage {
   today: string;
+  history: {date: string; count: number}[];
   daily: number;
   weekly: number;
   monthly: number;

@@ -1,3 +1,4 @@
+import { SupportVisits } from './SupportVisits';
 import { UsagePanel } from './UsagePanel';
 import {
   GNOSI_PAGES_DASHBOARD,
@@ -872,7 +873,8 @@ export default function App() {
               </div>
               <div className="round-icon coral"><Icon name="heart" /></div>
             </div>
-            {isTraca ? <EmptyState label={translate(locale, 'source.notConfigured')} /> : <>
+            <SupportVisits locale={locale} visits={data.sponsors.visits ?? 0} />
+            {!isTraca && <>
             <div className="money-row">
               <div>
                 <span>{translate(locale, 'sponsor.mrr')}</span>
