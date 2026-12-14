@@ -1,0 +1,59 @@
+/* Match the brand tokens from tracacad/site.css without restyling Gnosi. */
+:root[data-dashboard-brand="tracacad"] {
+  --bg: #0c111b;
+  --primary: #21595c;
+  --primary-hover: #296769;
+  --on-primary: #e8f5e0;
+  --mint: #8bcac5;
+  --mint-strong: var(--primary);
+  --teal: var(--primary-hover);
+  --border: rgb(139 202 197 / 18%);
+  --brand-tint: rgb(139 202 197 / 10%);
+  --brand-outline: rgb(139 202 197 / 32%);
+  background: var(--bg);
+}
+
+[data-dashboard-brand="tracacad"] body {
+  background:
+    radial-gradient(circle at 88% 0%, rgb(33 89 92 / 27%), transparent 32rem),
+    radial-gradient(circle at 0% 40%, rgb(41 103 105 / 15%), transparent 28rem),
+    var(--bg);
+}
+
+[data-dashboard-brand="tracacad"] .brand-mark--image {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+[data-dashboard-brand="tracacad"] :is(.range-switch, .locale-switch) button.active,
+[data-dashboard-brand="tracacad"] :is(.import-submit, .error-screen button) {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+[data-dashboard-brand="tracacad"] :is(.range-switch, .locale-switch) button.active:hover,
+[data-dashboard-brand="tracacad"] :is(.import-submit, .error-screen button):hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+[data-dashboard-brand="tracacad"] :is(.avatar, .sync-button) {
+  border-color: var(--brand-outline);
+  background: var(--brand-tint);
+}
+
+[data-dashboard-brand="tracacad"] .sync-button:hover:not(:disabled) {
+  background: rgb(139 202 197 / 18%);
+}
+
+[data-dashboard-brand="tracacad"] :is(.delta.positive, .round-icon:not(.coral)) { background: var(--brand-tint); }
+[data-dashboard-brand="tracacad"] .live-dot { box-shadow: 0 0 0 5px var(--brand-tint); }
+[data-dashboard-brand="tracacad"] .grid-line { stroke: var(--brand-tint); }
+[data-dashboard-brand="tracacad"] .loader { border-color: var(--brand-outline); border-top-color: var(--mint); }
+[data-dashboard-brand="tracacad"] .step-1 { background: linear-gradient(90deg, var(--primary), var(--primary-hover)); }
+[data-dashboard-brand="tracacad"] .step-2 { background: linear-gradient(90deg, var(--primary), var(--mint)); }
+[data-dashboard-brand="tracacad"] .step-3 { background: linear-gradient(90deg, #163d40, var(--teal)); }
+[data-dashboard-brand="tracacad"] :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
