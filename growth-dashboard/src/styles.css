@@ -48,7 +48,7 @@ a { color: inherit; }
   border-bottom: 1px solid var(--border);
 }
 
-.brand, .top-actions, .range-switch, .locale-switch, .source, .source-actions, .section-heading, .hero-heading,
+.brand, .top-actions, .range-switch, .source, .source-actions, .section-heading, .hero-heading,
 .funnel-meta, .funnel-note, .branch-intro, .sponsor-flow, .attribution, footer {
   display: flex;
   align-items: center;
@@ -74,31 +74,55 @@ a { color: inherit; }
 }
 
 .top-actions { gap: 15px; }
-.range-switch, .locale-switch {
+.dashboard-locale-picker {
+  --locale-bg: var(--surface-strong);
+  --locale-border: var(--border);
+  --locale-ink: #f8fafc;
+  --locale-highlight: var(--mint-strong);
+  --locale-focus: var(--mint);
+  flex: none;
+  z-index: 3;
+}
+.dashboard-locale-picker li button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: .35rem;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  min-height: 44px;
+  padding-inline: .5rem;
+  text-align: start;
+  width: 100%;
+}
+.dashboard-locale-picker li button:hover,
+.dashboard-locale-picker li button[aria-current="true"] { background: var(--locale-highlight); }
+.dashboard-locale-picker li button:focus-visible { outline: 2px solid var(--locale-focus); outline-offset: 2px; }
+.range-switch {
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 11px;
   background: rgba(255,255,255,.025);
 }
-.range-switch button, .locale-switch button, .metric-tabs button {
+.range-switch button, .metric-tabs button {
   border: 0;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
 }
-.range-switch button, .locale-switch button {
+.range-switch button {
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
 }
-.range-switch button:hover, .locale-switch button:hover, .metric-tabs button:hover { color: #fff; }
-.range-switch button.active, .locale-switch button.active {
+.range-switch button:hover, .metric-tabs button:hover { color: #fff; }
+.range-switch button.active {
   color: #eff6ff;
   background: var(--mint);
 }
-.locale-switch button { padding-inline: 8px; }
 .avatar {
   width: 38px;
   height: 38px;
@@ -335,10 +359,10 @@ footer { justify-content: space-between; padding: 22px 0 28px; color: #52647f; f
 
 @media (max-width: 760px) {
   .app-shell { padding: 0 18px; }
-  .topbar { height: auto; min-height: 78px; align-items: flex-start; padding: 16px 0; gap: 16px; }
-  .top-actions { flex-wrap: wrap; justify-content: flex-end; }
-  .avatar { display: none; }
-  .range-switch { order: 2; }
+  .topbar { height: auto; min-height: 78px; align-items: flex-start; flex-wrap: wrap; padding: 16px 0; gap: 12px; }
+  .top-actions { margin-inline-start: auto; gap: 8px; min-width: 0; }
+  .range-switch { min-width: 0; flex-wrap: wrap; }
+  .avatar { flex: none; }
   .hero-heading { align-items: flex-start; }
   .hero-stat { min-width: 150px; }
   .source-strip { align-items: flex-start; }
@@ -356,7 +380,10 @@ footer { justify-content: space-between; padding: 22px 0 28px; color: #52647f; f
   main { padding-top: 32px; }
   .brand span { display: none; }
   .demo-badge { display: none; }
-  .range-switch button { padding: 7px 8px; }
+  .top-actions { width: 100%; justify-content: flex-end; gap: 6px; }
+  .range-switch { gap: 2px; }
+  .range-switch button { padding: 6px; }
+  .avatar { width: 30px; height: 30px; }
   .hero-heading { display: grid; }
   .hero-stat { border-left: 0; border-top: 1px solid var(--border); padding: 16px 0 0; width: 100%; }
   .source-strip { display: grid; }

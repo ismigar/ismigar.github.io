@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import '../../language-picker.css';
 import './styles.css';
 import './tracacad-theme.css';
 import tracaLogo from '../../tracacad/app-icon.png?inline';

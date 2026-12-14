@@ -29,13 +29,13 @@
   border-radius: 0;
 }
 
-[data-dashboard-brand="tracacad"] :is(.range-switch, .locale-switch) button.active,
+[data-dashboard-brand="tracacad"] .range-switch button.active,
 [data-dashboard-brand="tracacad"] :is(.import-submit, .error-screen button) {
   color: var(--on-primary);
   background: var(--primary);
 }
 
-[data-dashboard-brand="tracacad"] :is(.range-switch, .locale-switch) button.active:hover,
+[data-dashboard-brand="tracacad"] .range-switch button.active:hover,
 [data-dashboard-brand="tracacad"] :is(.import-submit, .error-screen button):hover:not(:disabled) {
   background: var(--primary-hover);
 }

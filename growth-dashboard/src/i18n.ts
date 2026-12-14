@@ -1,7 +1,7 @@
 import { marketplaceTranslations } from './marketplace-translations';
 export type DashboardLocale = 'ca' | 'es' | 'en' | 'fr';
 
-export const dashboardLocales: DashboardLocale[] = ['ca', 'es', 'en', 'fr'];
+export const dashboardLocales: DashboardLocale[] = ['ca', 'en', 'es', 'fr'];
 
 export const localeTags: Record<DashboardLocale, string> = {
   ca: 'ca-ES',

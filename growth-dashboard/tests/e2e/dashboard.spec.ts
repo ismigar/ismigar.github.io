@@ -27,10 +27,12 @@ test('renders the complete growth story and changes date range', async ({ page }
 
 test('switches the complete dashboard between Catalan, Spanish, and English', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'ES', exact: true }).click();
+  await page.locator('.dashboard-locale-picker summary').click();
+  await page.getByRole('button', { name: 'Español', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Del descubrimiento a la comunidad' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Del descubrimiento a la descarga' })).toBeVisible();
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await page.locator('.dashboard-locale-picker summary').click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'From discovery to community' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'From discovery to download' })).toBeVisible();
   await expect(page.getByTitle('partial')).toContainText('GitHub Sponsors');
@@ -61,4 +63,28 @@ test('keeps the dashboard readable on a mobile viewport', async ({ page }, testI
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(horizontalOverflow).toBe(false);
+});
+
+test('uses the website language dropdown between period and account', async ({ page }) => {
+  await page.goto('/');
+  const picker = page.locator('.dashboard-locale-picker');
+  const summary = picker.locator('summary');
+  await expect(summary).toHaveText('Català');
+  const period = await page.locator('.range-switch').boundingBox();
+  const language = await picker.boundingBox();
+  const account = await page.locator('.avatar').boundingBox();
+  expect(period!.x + period!.width).toBeLessThan(language!.x);
+  expect(language!.x + language!.width).toBeLessThan(account!.x);
+
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(picker.locator('li button')).toHaveText(['Català', 'English', 'Español', 'Français']);
+  await expect(picker.getByRole('button', { name: 'Català' })).toHaveAttribute('aria-current', 'true');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(picker).not.toHaveAttribute('open', '');
+  await expect(summary).toBeFocused();
+  await summary.click();
+  await page.getByRole('heading', { name: 'De la descoberta a la comunitat' }).click();
+  await expect(picker).not.toHaveAttribute('open', '');
 });
