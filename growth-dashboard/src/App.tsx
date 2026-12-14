@@ -6,6 +6,7 @@ import {
   TRACACAD_PAGES_DASHBOARD,
 } from '../dashboard-addresses';
 import { useEffect, useMemo, useState } from 'react';
+import tracaLogo from '../../tracacad/app-icon.png?inline';
 import { MarketplacePanel } from './MarketplacePanel';
 import { demoData } from './demo';
 import {
@@ -23,7 +24,11 @@ type TimelineMetric = 'redirects' | 'repositoryViews' | 'releaseViews' | 'downlo
 const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN ?? '').replace(/\/$/, '');
 const isTraca = import.meta.env.MODE === 'tracacad';
 const productName = isTraca ? 'Traca CAD' : 'Gnosi';
-const brandMark = isTraca ? 'T' : 'G';
+function BrandMark() {
+  return isTraca
+    ? <img className="brand-mark brand-mark--image" src={tracaLogo} width={42} height={42} alt="" />
+    : <div className="brand-mark">G</div>;
+}
 const projectKey = isTraca ? 'tracacad' : 'gnosi';
 const SESSION_STORAGE_KEY = `${projectKey}_growth_session`;
 const LOCALE_STORAGE_KEY = `${projectKey}_growth_locale`;
@@ -712,7 +717,7 @@ export default function App() {
   if (view === 'overview' && loading && !data) {
     return (
       <main className="loading-screen">
-        <div className="brand-mark">{brandMark}</div>
+        <BrandMark />
         <div className="loader" />
         <span>{translate(locale, 'loading')}</span>
       </main>
@@ -722,7 +727,7 @@ export default function App() {
   if (view === 'overview' && (error || !data)) {
     return (
       <main className="error-screen">
-        <div className="brand-mark">{brandMark}</div>
+        <BrandMark />
         <h1>{translate(locale, 'error.title')}</h1>
         <p>{error}</p>
         <button type="button" onClick={() => window.location.reload()}>
@@ -737,7 +742,7 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <div className="brand-mark">{brandMark}</div>
+          <BrandMark />
           <div>
             <strong>{productName}</strong>
             <span>{translate(locale, 'top.subtitle')}</span>
