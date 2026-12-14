@@ -58,6 +58,13 @@ describe('AlternativeTo parser', () => {
     });
   });
 
+  it('rejects challenges and incomplete listings even with the correct URL', () => {
+    const url = 'URL Source: https://alternativeto.net/software/gnosi--your-digital-second-brain-/about/';
+    expect(() => parseAlternativeTo(url + ' Just a moment...')).toThrow('verification');
+    expect(() => parseAlternativeTo(url + ' 1 like 0 comments')).toThrow('Incomplete');
+    expect(() => parseAlternativeTo(url + ' No comments or reviews')).toThrow('Incomplete');
+  });
+
   it('normalizes a manual snapshot and rejects invalid counters', () => {
     expect(
       normalizeAlternativeToSnapshot({ likes: 1, comments: 0, reviews: 0, rating: 0 }),
@@ -178,6 +185,7 @@ describe('dashboard response compatibility', () => {
 describe('GitHub traffic semantics', () => {
   it('uses total daily repository views and the latest rolling release snapshot', () => {
     const currentRows = [
+      { source: 'alternativeto', metric: 'likes', dimension: 'manual', period_date: '2026-03-01', value: 1 },
       { source: 'github', metric: 'repository_views', dimension: 'total', period_date: '2026-07-27', value: 20 },
       { source: 'github', metric: 'repository_unique_visitors', dimension: 'unique', period_date: '2026-07-27', value: 5 },
       { source: 'github', metric: 'repository_views', dimension: 'total', period_date: '2026-07-28', value: 11 },
@@ -202,6 +210,8 @@ describe('GitHub traffic semantics', () => {
     expect(dashboard.journey[1]).toEqual({ id: 'repository', value: 2 });
     expect(dashboard.journey[2]).toEqual({ id: 'releases', value: 3 });
     expect(dashboard.comparison.repositoryViews).toBe(100);
+    expect(dashboard.alternativeToDate).toBe('2026-03-01');
+    expect(dashboard.alternativeTo.likes).toBe(1);
     expect(dashboard.timeline.map((point) => point.releaseViews)).toEqual([2, 3]);
   });
 });

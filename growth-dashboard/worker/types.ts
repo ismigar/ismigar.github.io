@@ -81,6 +81,7 @@ export interface DashboardResponse {
     byAsset: Array<{ label: string; value: number }>;
   };
   community: Record<string, number>;
+  alternativeToDate?: string | null;
   alternativeTo: Record<string, number>;
   sponsors: Record<string, number>;
   sources: Array<{

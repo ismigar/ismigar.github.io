@@ -1,6 +1,6 @@
 import type { AlternativeToMetrics } from './types';
 
-export const ALTERNATIVETO_PARSER_VERSION = '2026-07-28.1';
+export const ALTERNATIVETO_PARSER_VERSION = '2026-12-14.1';
 
 function numberFrom(patterns: RegExp[], html: string): number {
   for (const pattern of patterns) {
@@ -10,7 +10,7 @@ function numberFrom(patterns: RegExp[], html: string): number {
       if (Number.isFinite(value)) return value;
     }
   }
-  return 0;
+  return NaN;
 }
 
 export function parseAlternativeTo(html: string): AlternativeToMetrics {
@@ -22,6 +22,10 @@ export function parseAlternativeTo(html: string): AlternativeToMetrics {
     throw new Error('AlternativeTo product markers were not found');
   }
 
+  if (/Just a moment|performing security verification|requiring CAPTCHA|verify you are human/i.test(normalized)) {
+    throw new Error('AlternativeTo verification blocked the reader');
+  }
+  const empty = /No comments or reviews/i.test(normalized);
   const likes = numberFrom(
     [
       /(?:aria-label|title)=["'][^"']*?(\d+)\s+likes?/i,
@@ -30,15 +34,15 @@ export function parseAlternativeTo(html: string): AlternativeToMetrics {
     ],
     normalized,
   );
-  const comments = numberFrom(
+  const comments = empty ? 0 : numberFrom(
     [/(\d+)\s+comments?/i, /"commentsCount"\s*:\s*(\d+)/i],
     normalized,
   );
-  const reviews = numberFrom(
+  const reviews = empty ? 0 : numberFrom(
     [/(\d+)\s+reviews?/i, /"reviewCount"\s*:\s*"?(\d+)/i],
     normalized,
   );
-  const rating = numberFrom(
+  const rating = reviews === 0 ? 0 : numberFrom(
     [
       /"ratingValue"\s*:\s*"?(\d+(?:\.\d+)?)/i,
       /(\d+(?:\.\d+)?)\s*(?:out of 5|\/\s*5)/i,
@@ -46,6 +50,9 @@ export function parseAlternativeTo(html: string): AlternativeToMetrics {
     normalized,
   );
 
+  if (![likes, comments, reviews, rating].every(Number.isFinite)) {
+    throw new Error('Incomplete AlternativeTo listing');
+  }
   return { likes, comments, reviews, rating, parserVersion: ALTERNATIVETO_PARSER_VERSION };
 }
 

@@ -245,7 +245,11 @@ async function dashboard(request: Request, env: Env): Promise<Response> {
           ORDER BY captured_at DESC
         ) AS position
       FROM metric_snapshots
-      WHERE period_date BETWEEN ? AND ?
+      WHERE period_date BETWEEN ?1 AND ?2
+         OR (source = 'alternativeto' AND period_date = (
+           SELECT MAX(period_date) FROM metric_snapshots
+           WHERE source = 'alternativeto' AND period_date <= ?2
+         ))
     )
     WHERE position = 1
     ORDER BY period_date, source, metric, dimension`;

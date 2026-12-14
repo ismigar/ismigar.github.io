@@ -141,6 +141,8 @@ export function normalizeDashboardData(value: unknown): DashboardData {
       'pullRequestsMerged',
       'medianIssueHours',
     ]),
+    alternativeToDate: typeof root.alternativeToDate === 'string' || root.alternativeToDate === null
+      ? root.alternativeToDate : undefined,
     alternativeTo: normalizeRecord(root.alternativeTo, [
       'likes',
       'comments',
