@@ -48,7 +48,8 @@ test('reviews a contribution, verifies the download and prepares its release rec
   expect((await receiptPromise).suggestedFilename()).toBe(`${id}.review.json`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
   await page.screenshot({ path: testInfo.outputPath('marketplace.png'), fullPage: true });
-  await page.getByRole('button', { name: 'FR', exact: true }).click();
+  await page.locator('.dashboard-locale-picker summary').click();
+  await page.getByRole('button', { name: 'Français', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Révision des modèles et extensions' })).toBeVisible();
 });
 

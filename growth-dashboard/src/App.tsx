@@ -8,6 +8,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import tracaLogo from '../../tracacad/app-icon.png?inline';
 import { MarketplacePanel } from './MarketplacePanel';
+import { DashboardLanguagePicker } from './DashboardLanguagePicker';
 import { demoData } from './demo';
 import {
   dashboardLocales,
@@ -96,10 +97,11 @@ function initialLocale(): DashboardLocale {
   } catch {
     // Local storage can be unavailable in hardened browser modes.
   }
-  const declared = document.documentElement.lang.slice(0, 2) as DashboardLocale;
-  if (dashboardLocales.includes(declared)) return declared;
-  const browserLocale = navigator.language.slice(0, 2) as DashboardLocale;
-  return dashboardLocales.includes(browserLocale) ? browserLocale : 'en';
+  for (const language of [...(navigator.languages || []), navigator.language]) {
+    const candidate = language?.toLowerCase().split('-')[0];
+    if (dashboardLocales.includes(candidate as DashboardLocale)) return candidate as DashboardLocale;
+  }
+  return 'en';
 }
 
 function formatNumber(
@@ -750,19 +752,6 @@ export default function App() {
         </div>
         <div className="top-actions">
           {demo && <span className="demo-badge">{translate(locale, 'top.sample')}</span>}
-          <div className="locale-switch" aria-label={translate(locale, 'top.language')}>
-            {dashboardLocales.map((item) => (
-              <button
-                type="button"
-                className={locale === item ? 'active' : ''}
-                aria-pressed={locale === item}
-                key={item}
-                onClick={() => setLocale(item)}
-              >
-                {item.toUpperCase()}
-              </button>
-            ))}
-          </div>
           <div className="range-switch" aria-label={translate(locale, 'top.period')}>
             {ranges.map((item) => (
               <button
@@ -776,6 +765,7 @@ export default function App() {
               </button>
             ))}
           </div>
+          <DashboardLanguagePicker locale={locale} onChange={setLocale} />
           <div className="avatar" aria-label={translate(locale, 'top.account')}>
             IG
           </div>

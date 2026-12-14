@@ -7,6 +7,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'on-first-retry',
+    locale: 'ca-ES',
   },
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 4173',
