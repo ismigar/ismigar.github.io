@@ -89,6 +89,9 @@ export function normalizeDashboardData(value: unknown): DashboardData {
   return {
     usage: typeof usage.today === 'string' ? {
       today: usage.today,
+      history: Array.isArray(usage.history) ? usage.history.slice(-30).map(point => ({
+        date: asString(asRecord(point).date), count: asNumber(asRecord(point).count),
+      })) : [],
       daily: asNumber(usage.daily),
       weekly: asNumber(usage.weekly),
       monthly: asNumber(usage.monthly),
@@ -150,6 +153,7 @@ export function normalizeDashboardData(value: unknown): DashboardData {
       'cancelled',
       'mrr',
       'oneTimeRevenue',
+      'visits',
       'fromAlternativeTo',
     ]),
     sources,

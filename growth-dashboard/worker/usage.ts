@@ -61,7 +61,19 @@ export async function usage(db: D1Database) {
     (SELECT count(*) FROM cohort WHERE returned) AS retained,
     count(*) FILTER (WHERE days>0 AND platform='macos') AS macos,
     count(*) FILTER (WHERE days>0 AND platform='windows') AS windows,
-    count(*) FILTER (WHERE days>0 AND platform='linux') AS linux
+    count(*) FILTER (WHERE days>0 AND platform='linux') AS linux,
+    (SELECT json_group_object(day,n) FROM (
+      SELECT day,count(*) n FROM usage_days WHERE day >= date('now','-29 days') GROUP BY day
+    )) AS per_day
   FROM installs i JOIN usage_days d ON d.installation=i.installation AND d.day=i.last_day`).all();
-  return result.results[0] ?? null;
+  const row = result.results[0];
+  if (!row) return null;
+  const {per_day, ...summary} = row;
+  const counts = JSON.parse(String(per_day)) as Record<string,number>;
+  const end = Date.parse(String(row.today));
+  const history = Array.from({length:30}, (_,index) => {
+    const date = new Date(end - (29-index)*86400000).toISOString().slice(0,10);
+    return {date, count:counts[date] ?? 0};
+  });
+  return {...summary, history};
 }

@@ -6,6 +6,7 @@ import {
   TRACACAD_CUSTOM_ORIGIN,
   TRACACAD_PAGES_DASHBOARD,
 } from '../dashboard-addresses';
+import { support } from './support';
 import { collect, usage, prune } from './usage';
 import { buildDashboard } from './metrics';
 import {
@@ -541,6 +542,8 @@ function withCors(request: Request, dashboardUrl: string | null, response: Respo
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const donation = new URL(request.url).pathname.match(/^\/go\/support\/(gnosi|tracacad)$/);
+    if (donation && ['GET', 'HEAD'].includes(request.method)) return support(request, env, donation[1]);
     const endpoint = new URL(request.url).pathname.match(/^\/api\/usage\/(gnosi|tracacad)$/);
     if (endpoint) return collect(request, env, endpoint[1]).catch(() => new Response(null, { status: 503 }));
     const isTraca = new URL(request.url).pathname.startsWith('/tracacad/');

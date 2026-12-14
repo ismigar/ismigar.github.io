@@ -56,3 +56,25 @@ test('counts distinct installs in UTC windows, waits for full return window and 
   await prune(db);
   expect(sql.prepare("SELECT installation FROM usage_days WHERE installation IN ('d','e')").all()).toEqual([{installation:'e'}]);
 });
+
+test('daily chart includes inactive dates and a single point per installation and day', async () => {
+  const {db,sql} = database();
+  sql.exec("INSERT INTO usage_days VALUES ('a',date('now','-29 days'),'1.0.0','linux',1,0),('a',date('now'),'1.0.1','linux',0,1)");
+  const report = await usage(db);
+  expect(report?.history).toHaveLength(30);
+  expect(report?.history.map(p=>p.count)).toEqual([1,...Array(28).fill(0),1]);
+});
+
+test('counts website navigations separately and ignores prefetch and arbitrary redirect parameters', async () => {
+  const g=database(), t=database();
+  for(const instance of [g,t]) instance.sql.exec(readFileSync('migrations/0001_initial.sql','utf8'));
+  const env = { DB:g.db, TRACACAD_DB:t.db, USAGE_LIMIT:{limit:()=>({success:true})} } as never;
+  const url = 'https://example.test/go/support/tracacad?target=bad';
+  await worker.fetch(new Request(url),env);
+  for(let i=0;i<2;i++) {
+    const response=await worker.fetch(new Request(url,{headers:{'sec-fetch-user':'?1','sec-fetch-mode':'navigate'}}),env);
+    expect(response.headers.get('Location')).toBe('https://github.com/sponsors/ismigar?metadata_source=website&metadata_campaign=tracacad');
+  }
+  expect(t.sql.prepare('SELECT value FROM metric_snapshots').all()).toEqual([{value:2}]);
+  expect(g.sql.prepare('SELECT value FROM metric_snapshots').all()).toEqual([]);
+});
