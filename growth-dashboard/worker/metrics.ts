@@ -126,7 +126,7 @@ export function buildDashboard(
   const installerLinkClicks = sumMetric(currentRows, 'installer_link_clicks');
 
   const dates = new Set<string>();
-  currentRows.forEach((row) => dates.add(row.period_date));
+  currentRows.forEach((row) => { if (row.period_date >= from) dates.add(row.period_date); });
   currentAssets.forEach((row) => dates.add(row.period_date));
   redirectsByDate.forEach((_value, date) => dates.add(date));
 
@@ -256,6 +256,7 @@ export function buildDashboard(
       pullRequestsMerged: sumMetric(currentRows, 'pull_requests_merged'),
       medianIssueHours: latestMetric(currentRows, 'median_issue_hours'),
     },
+    alternativeToDate: currentRows.filter(row => row.source === 'alternativeto').at(-1)?.period_date ?? null,
     alternativeTo: {
       likes: altLatest('likes'),
       comments: altLatest('comments'),

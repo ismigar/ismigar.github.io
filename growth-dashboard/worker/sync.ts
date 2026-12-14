@@ -3,7 +3,7 @@ import type { Env } from './types';
 
 const GITHUB_API_VERSION = '2026-03-10';
 const ALTERNATIVETO_MANUAL_VERSION = 'manual-v2';
-const ALTERNATIVETO_READER_VERSION = 'jina-reader-v1';
+const ALTERNATIVETO_READER_VERSION = 'jina-reader-v2';
 
 export interface ManualAlternativeToSnapshot {
   likes: number;
@@ -101,7 +101,7 @@ export async function importAlternativeToSnapshot(
 ): Promise<void> {
   const periodDate = today();
   const capturedAt = `${periodDate}T23:59:59.999Z`;
-  await Promise.all(
+  await env.DB.batch(
     (Object.keys(snapshot) as Array<keyof ManualAlternativeToSnapshot>).map((metric) =>
       env.DB.prepare(
         `INSERT INTO metric_snapshots
@@ -110,8 +110,7 @@ export async function importAlternativeToSnapshot(
          ON CONFLICT(source, metric, dimension, captured_at, period_date)
          DO UPDATE SET value = excluded.value`,
       )
-        .bind(metric, capturedAt, periodDate, snapshot[metric])
-        .run(),
+        .bind(metric, capturedAt, periodDate, snapshot[metric]),
     ),
   );
   await recordSync(
@@ -317,7 +316,6 @@ export async function syncAlternativeTo(env: Env): Promise<void> {
           Accept: 'text/plain',
           Authorization: `Bearer ${env.JINA_API_KEY}`,
           'X-Cache-Tolerance': '3600',
-          'X-Target-Selector': '[title="Like Gnosi"], .commonBoxList',
         },
       });
       if (response.status !== 429 || attempt === 2) break;
@@ -328,11 +326,12 @@ export async function syncAlternativeTo(env: Env): Promise<void> {
     }
     if (!response) throw new Error('Jina Reader did not return a response');
     if (!response.ok) throw new Error(`Jina Reader returned ${response.status}`);
-    const metrics = parseAlternativeTo(await response.text());
+    const listing = parseAlternativeTo(await response.text());
+    const metrics = normalizeAlternativeToSnapshot(listing);
     const capturedAt = now();
-    await Promise.all(
+    await env.DB.batch(
       (['likes', 'comments', 'reviews', 'rating'] as const).map((metric) =>
-        insertMetric(env, 'alternativeto', metric, metrics[metric], today(), '', capturedAt),
+        metricStatement(env, 'alternativeto', metric, metrics[metric], capturedAt.slice(0, 10), '', capturedAt),
       ),
     );
     await recordSync(
@@ -340,13 +339,13 @@ export async function syncAlternativeTo(env: Env): Promise<void> {
       'alternativeto',
       'healthy',
       'Public listing snapshot via Jina Reader',
-      `${ALTERNATIVETO_READER_VERSION}:${metrics.parserVersion}`,
+      `${ALTERNATIVETO_READER_VERSION}:${listing.parserVersion}`,
     );
   } catch (error) {
-    const manualSnapshot = await env.DB.prepare(
+    const lastSnapshot = await env.DB.prepare(
       `SELECT 1 AS available
        FROM metric_snapshots
-       WHERE source = 'alternativeto' AND dimension = 'manual'
+       WHERE source = 'alternativeto'
        LIMIT 1`,
     ).first();
     const errorMessage = error instanceof Error ? error.message : String(error);
@@ -354,8 +353,8 @@ export async function syncAlternativeTo(env: Env): Promise<void> {
       env,
       'alternativeto',
       'degraded',
-      manualSnapshot
-        ? `${errorMessage}; latest manual snapshot retained`
+      lastSnapshot
+        ? `${errorMessage}; last valid snapshot retained`
         : errorMessage,
       ALTERNATIVETO_PARSER_VERSION,
     );

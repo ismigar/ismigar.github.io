@@ -417,7 +417,7 @@ function sourceStatusLabel(
     return translate(locale, 'source.manual');
   }
   if (source.status === 'degraded') {
-    return source.id === 'alternativeto' && source.message.includes('403')
+    return source.id === 'alternativeto' && /403|422|verification blocked/.test(source.message)
       ? translate(locale, 'source.blocked')
       : translate(locale, 'source.partial');
   }
@@ -536,12 +536,13 @@ function AlternativeToPanel({
         </div>
         <div className="source-logo large">A</div>
       </div>
-      {isTraca && !data.sources.some((source) => source.id === 'alternativeto' && source.lastSuccessAt) && !data.alternativeTo.likes
+      {data.alternativeToDate && <small><time dateTime={data.alternativeToDate}>{data.alternativeToDate}</time></small>}
+      {data.alternativeToDate === null || (data.alternativeToDate === undefined && isTraca && !data.sources.some((source) => source.id === 'alternativeto' && source.lastSuccessAt) && !data.alternativeTo.likes)
         ? <EmptyState label={translate(locale, 'alternative.noSnapshot')} /> : <>
       <div className="rating">
-        <strong>{formatNumber(locale, data.alternativeTo.rating, 1)}</strong>
+        <strong>{data.alternativeTo.rating ? formatNumber(locale, data.alternativeTo.rating, 1) : '—'}</strong>
         <div>
-          <span className="stars" aria-label={translate(locale, 'alternative.rating', { rating: data.alternativeTo.rating })}>★★★★★</span>
+          {data.alternativeTo.rating > 0 && <span className="stars" aria-label={translate(locale, 'alternative.rating', { rating: data.alternativeTo.rating })}>★★★★★</span>}
           <small>{translate(locale, 'alternative.reviews', { count: formatNumber(locale, data.alternativeTo.reviews) })}</small>
         </div>
       </div>

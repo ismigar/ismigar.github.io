@@ -84,13 +84,13 @@ The AlternativeTo listing should link to one of:
 
 AlternativeTo does not provide a maintained public metrics API and blocks both
 direct Worker requests and Cloudflare Browser Run. The daily job reads the
-normal public product page through Jina Reader, using narrow selectors, strict
+normal public product page through Jina Reader, using the full listing, strict
 product-marker validation, and the optional `JINA_API_KEY` Worker secret. A
 free personal key is required for scheduled collection because anonymous quotas
 are applied to shared Cloudflare egress IPs and are therefore unreliable. The
 job honors a transient `429 Retry-After` with at most two retries. Without the
 secret, the scheduled job leaves the manual snapshot untouched. If the reader
-remains unavailable or its output changes, the last valid snapshot is kept and
+remains unavailable or its output changes, the dashboard shows the date and values of the last valid snapshot through the selected end date. Verification pages and incomplete listings are rejected. The
 likes, comments, reviews, and rating can still be updated through the
 authenticated dashboard form. Redirect clicks and GitHub referrer traffic
 remain automatic because those signals are collected by Gnosi and GitHub
