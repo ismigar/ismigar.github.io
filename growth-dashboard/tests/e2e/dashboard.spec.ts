@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { demoData } from '../../src/demo';
 
@@ -105,4 +106,51 @@ test('shares the saved website language without overriding it with an older dash
     gnosi: localStorage.getItem('site-language:/gnosi/'),
     traca: localStorage.getItem('site-language:/tracacad/'),
   }))).toEqual({ gnosi: 'en', traca: 'ca' });
+});
+
+
+test('shares language in both directions on the branded Gnosi domain', async ({ page, baseURL }) => {
+  const origin = 'https://gnosi.temenosismael.org';
+  await page.routeWebSocket('**/*', (socket) => socket.close());
+  await page.route('https://**/*', (route) => route.abort());
+  await page.route(`${origin}/**`, async (route) => {
+    const url = new URL(route.request().url());
+    const publicFile: Record<string, string> = {
+      '/gnosi/': 'gnosi/index.html',
+      '/gnosi/index.fr.html': 'gnosi/index.fr.html',
+      '/gnosi/index.es.html': 'gnosi/index.es.html',
+      '/language-picker.js': 'language-picker.js',
+    };
+    if (publicFile[url.pathname]) {
+      const file = new URL(`../../../${publicFile[url.pathname]}`, import.meta.url);
+      await route.fulfill({
+        body: await readFile(file),
+        contentType: url.pathname.endsWith('.js') ? 'application/javascript' : 'text/html',
+      });
+    } else if (url.pathname === '/api/dashboard') {
+      await route.fulfill({ json: demoData });
+    } else if (url.pathname === '/dashboard/' || url.pathname === '/dashboard-addresses.ts' || /^\/(?:@|src\/|node_modules\/)/.test(url.pathname)) {
+      const path = url.pathname === '/dashboard/' ? '/' : url.pathname;
+      const response = await page.request.get(`${baseURL}${path}${url.search}`);
+      await route.fulfill({ response });
+    } else {
+      await route.abort();
+    }
+  });
+  // An explicit localized route must stay put, even if the browser prefers Catalan.
+  await page.goto(`${origin}/gnosi/index.es.html`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await page.evaluate(() => localStorage.setItem('site-language:/', 'es'));
+  await page.locator('.locale-picker summary').click();
+  await page.locator('.locale-picker a[hreflang="fr"]').click();
+  await expect(page).toHaveURL(`${origin}/gnosi/index.fr.html`);
+
+  await page.goto(`${origin}/dashboard/`);
+  const summary = page.locator('.dashboard-locale-picker summary');
+  await expect(summary).toHaveText('Français');
+  await summary.click();
+  await page.getByRole('button', { name: 'Español', exact: true }).click();
+  await expect(summary).toHaveText('Español');
+  await page.goto(`${origin}/gnosi/`);
+  await expect(page).toHaveURL(`${origin}/gnosi/index.es.html`);
 });

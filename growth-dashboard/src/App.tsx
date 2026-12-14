@@ -34,10 +34,14 @@ const projectKey = isTraca ? 'tracacad' : 'gnosi';
 const SESSION_STORAGE_KEY = `${projectKey}_growth_session`;
 const LEGACY_LOCALE_STORAGE_KEY = `${projectKey}_growth_locale`;
 // The public picker stores its choice by home path, separately on each origin.
-const isBrandedOrigin = window.location.origin === (isTraca
-  ? TRACACAD_CUSTOM_ORIGIN
-  : 'https://gnosi.temenosismael.org');
-const SHARED_LOCALE_STORAGE_KEY = `site-language:${isBrandedOrigin ? '/' : `/${projectKey}/`}`;
+const isGnosiBrandedOrigin = !isTraca && window.location.origin === 'https://gnosi.temenosismael.org';
+const isTracaBrandedOrigin = isTraca && window.location.origin === TRACACAD_CUSTOM_ORIGIN;
+const SHARED_LOCALE_STORAGE_KEY = `site-language:${isTracaBrandedOrigin ? '/' : `/${projectKey}/`}`;
+const LOCALE_STORAGE_KEYS = [
+  SHARED_LOCALE_STORAGE_KEY,
+  ...(isGnosiBrandedOrigin ? ['site-language:/'] : []),
+  LEGACY_LOCALE_STORAGE_KEY,
+];
 const alternativeToUrl = isTraca
   ? 'https://alternativeto.net/software/traca-cad/about/'
   : 'https://alternativeto.net/software/gnosi--your-digital-second-brain-/about/';
@@ -95,7 +99,7 @@ const ranges: RangeKey[] = ['7', '30', '90', 'all'];
 
 function initialLocale(): DashboardLocale {
   try {
-    for (const key of [SHARED_LOCALE_STORAGE_KEY, LEGACY_LOCALE_STORAGE_KEY]) {
+    for (const key of LOCALE_STORAGE_KEYS) {
       const stored = window.localStorage.getItem(key) as DashboardLocale | null;
       if (stored && dashboardLocales.includes(stored)) return stored;
     }
