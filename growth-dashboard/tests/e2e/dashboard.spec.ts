@@ -88,3 +88,21 @@ test('uses the website language dropdown between period and account', async ({ p
   await page.getByRole('heading', { name: 'De la descoberta a la comunitat' }).click();
   await expect(picker).not.toHaveAttribute('open', '');
 });
+
+test('shares the saved website language without overriding it with an older dashboard choice', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('site-language:/gnosi/', 'fr');
+    localStorage.setItem('gnosi_growth_locale', 'es');
+    localStorage.setItem('site-language:/tracacad/', 'ca');
+  });
+  await page.goto('/');
+  const summary = page.locator('.dashboard-locale-picker summary');
+  await expect(summary).toHaveText('Français');
+  await summary.click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(summary).toHaveText('English');
+  expect(await page.evaluate(() => ({
+    gnosi: localStorage.getItem('site-language:/gnosi/'),
+    traca: localStorage.getItem('site-language:/tracacad/'),
+  }))).toEqual({ gnosi: 'en', traca: 'ca' });
+});
