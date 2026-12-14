@@ -428,7 +428,7 @@ describe('dashboard authentication', () => {
     const headers = { Authorization: `Bearer ${token}`, Origin: origin };
     const data = await worker.fetch(new Request(url, { headers }), env);
     expect(data.status).toBe(200);
-    expect(db.prepare).toHaveBeenCalledTimes(6);
+    expect(db.prepare).toHaveBeenCalledTimes(7);
     expect(gnosi.prepare).not.toHaveBeenCalled();
     const marketplace = await worker.fetch(new Request(
       'https://growth.example.test/tracacad/api/marketplace/submissions',

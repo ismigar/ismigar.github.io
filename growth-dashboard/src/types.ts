@@ -15,7 +15,23 @@ export interface TimelinePoint {
   sponsors: number;
 }
 
+export interface Usage {
+  today: string;
+  daily: number;
+  weekly: number;
+  monthly: number;
+  recurring: number;
+  updates: number;
+  starts: number;
+  eligible: number;
+  retained: number;
+  windows: number;
+  macos: number;
+  linux: number;
+}
+
 export interface DashboardData {
+  usage?: Usage;
   range: { from: string; to: string; previousFrom: string; previousTo: string };
   journey: JourneyStep[];
   timeline: TimelinePoint[];

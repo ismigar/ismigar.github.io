@@ -1,4 +1,5 @@
 export interface Env {
+  USAGE_LIMIT?: RateLimit;
   DB: D1Database;
   TRACACAD_DB?: D1Database;
   ASSETS: Fetcher;

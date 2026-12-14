@@ -430,3 +430,14 @@ footer { justify-content: space-between; padding: 22px 0 28px; color: #52647f; f
   .marketplace-panel .section-heading { flex-wrap: wrap; }
   .marketplace-detail { border-left: 0; padding: 18px 0 0; border-top: 1px solid var(--border); }
 }
+
+.usage-panel { padding: clamp(16px, 3vw, 25px); margin-bottom: 20px; }
+.usage-panel h2 { font-size: 19px; margin: 6px 0 18px; }
+.usage-panel dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(130px,100%),1fr)); gap: 16px; }
+.usage-panel dl div { display: flex; flex-direction: column; justify-content: space-between; border-left: 2px solid var(--border); padding-left: 12px; }
+.usage-panel dt, .usage-panel p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.usage-panel dd { margin: 6px 0 0; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.usage-return { border-top: 1px solid var(--border); padding-top: 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 15px; }
+.usage-return progress { accent-color: var(--mint); flex: 1 1 120px; min-width: 0; }
+.usage-return b { color: var(--mint); }
+.usage-panel p:last-child { margin-bottom: 0; }
