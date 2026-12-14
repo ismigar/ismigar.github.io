@@ -145,3 +145,28 @@ AlternativeTo redirects, use the Worker paths
 `/tracacad/go/alternativeto/github` and `/tracacad/go/alternativeto/releases`.
 The listing is awaiting moderation. Traca CAD has no configured GA4 source or
 attributed sponsorship feed.
+
+## Voluntary desktop statistics
+
+Before updating the Worker, apply migration 0003 to **both** gnosi-growth and
+tracacad-growth with Wrangler D1 migrations. Keep both database bindings, the
+USAGE_LIMIT binding and the existing six-hour cron. Build all three Pages shells
+(build:github-pages, build:gnosi-pages, build:tracacad-pages). Release desktop
+clients after the API. An older Worker shows an unavailable state in the new UI.
+No historical downloads are backfilled.
+
+POST /api/usage/{gnosi,tracacad} accepts only JSON with a random installation UUID
+(id), platform (macos/windows/linux), version and kind (start/active/update).
+The public write endpoint is rate limited, not attested. Cloudflare sees network
+metadata and uses the address for rate limiting. Do not log bodies or addresses.
+D1 stores a product-specific hash, UTC day, version, platform and two flags.
+Pruning retains today and 89 prior UTC dates. Turning off participation stops
+future reports and forgets the local ID. It does not erase existing daily records
+immediately. A subsequent opt-in is counted separately.
+
+Only authenticated dashboard responses contain counts. Active means a report
+was received. A first opt-in is not necessarily a first launch. A version
+change can include a downgrade. All 30-day categories may overlap. Retention
+counts installations opting in 37–66 days ago with another report on days
+30–36 after consent, divided by all such opt-ins. These numbers cannot identify
+people, measure nonparticipants or exclude all scripted clients.

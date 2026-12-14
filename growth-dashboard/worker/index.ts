@@ -6,6 +6,7 @@ import {
   TRACACAD_CUSTOM_ORIGIN,
   TRACACAD_PAGES_DASHBOARD,
 } from '../dashboard-addresses';
+import { collect, usage, prune } from './usage';
 import { buildDashboard } from './metrics';
 import {
   decideMarketplaceSubmission,
@@ -284,7 +285,7 @@ async function dashboard(request: Request, env: Env): Promise<Response> {
   );
 
   return json(
-    buildDashboard(
+    { usage: await usage(env.DB), ...buildDashboard(
       current.results as never[],
       previous.results as never[],
       assets.results as never[],
@@ -295,7 +296,7 @@ async function dashboard(request: Request, env: Env): Promise<Response> {
       to,
       previousFrom,
       previousTo,
-    ),
+    ) },
   );
 }
 
@@ -540,6 +541,8 @@ function withCors(request: Request, dashboardUrl: string | null, response: Respo
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const endpoint = new URL(request.url).pathname.match(/^\/api\/usage\/(gnosi|tracacad)$/);
+    if (endpoint) return collect(request, env, endpoint[1]).catch(() => new Response(null, { status: 503 }));
     const isTraca = new URL(request.url).pathname.startsWith('/tracacad/');
     const traca = isTraca ? tracaCadEnvironment(env) : null;
     const pending = traca
@@ -557,6 +560,10 @@ export default {
     return withCors(request, dashboardUrl, response);
   },
   async scheduled(controller: ScheduledController, env: Env, context: ExecutionContext) {
+    if (controller.cron === '0 */6 * * *') {
+      context.waitUntil(prune(env.DB));
+      if (env.TRACACAD_DB) context.waitUntil(prune(env.TRACACAD_DB));
+    }
     if (controller.cron === '5 */6 * * *') {
       const traca = tracaCadEnvironment(env);
       if (traca) context.waitUntil(syncGitHub(traca));

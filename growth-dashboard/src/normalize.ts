@@ -38,6 +38,7 @@ export function normalizeDashboardData(value: unknown): DashboardData {
     throw new Error('The dashboard API returned an incompatible response.');
   }
 
+  const usage = asRecord(root.usage);
   const range = asRecord(root.range);
   const downloads = asRecord(root.downloads);
   const alternativeTo = asRecord(root.alternativeTo);
@@ -86,6 +87,20 @@ export function normalizeDashboardData(value: unknown): DashboardData {
     : [];
 
   return {
+    usage: typeof usage.today === 'string' ? {
+      today: usage.today,
+      daily: asNumber(usage.daily),
+      weekly: asNumber(usage.weekly),
+      monthly: asNumber(usage.monthly),
+      recurring: asNumber(usage.recurring),
+      updates: asNumber(usage.updates),
+      starts: asNumber(usage.starts),
+      eligible: asNumber(usage.eligible),
+      retained: asNumber(usage.retained),
+      windows: asNumber(usage.windows),
+      macos: asNumber(usage.macos),
+      linux: asNumber(usage.linux),
+    } : undefined,
     range: {
       from: asString(range.from),
       to: asString(range.to),

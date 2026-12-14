@@ -1,3 +1,4 @@
+import { UsagePanel } from './UsagePanel';
 import {
   GNOSI_PAGES_DASHBOARD,
   GNOSI_PAGES_ORIGIN,
@@ -822,6 +823,7 @@ export default function App() {
           </div>
         </section>
 
+        <UsagePanel usage={data.usage} locale={locale} />
         <SourceHealth
           data={data}
           onSyncGitHub={() => void syncGitHubNow()}
