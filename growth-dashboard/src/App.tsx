@@ -32,7 +32,12 @@ function BrandMark() {
 }
 const projectKey = isTraca ? 'tracacad' : 'gnosi';
 const SESSION_STORAGE_KEY = `${projectKey}_growth_session`;
-const LOCALE_STORAGE_KEY = `${projectKey}_growth_locale`;
+const LEGACY_LOCALE_STORAGE_KEY = `${projectKey}_growth_locale`;
+// The public picker stores its choice by home path, separately on each origin.
+const isBrandedOrigin = window.location.origin === (isTraca
+  ? TRACACAD_CUSTOM_ORIGIN
+  : 'https://gnosi.temenosismael.org');
+const SHARED_LOCALE_STORAGE_KEY = `site-language:${isBrandedOrigin ? '/' : `/${projectKey}/`}`;
 const alternativeToUrl = isTraca
   ? 'https://alternativeto.net/software/traca-cad/about/'
   : 'https://alternativeto.net/software/gnosi--your-digital-second-brain-/about/';
@@ -90,9 +95,9 @@ const ranges: RangeKey[] = ['7', '30', '90', 'all'];
 
 function initialLocale(): DashboardLocale {
   try {
-    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (dashboardLocales.includes(stored as DashboardLocale)) {
-      return stored as DashboardLocale;
+    for (const key of [SHARED_LOCALE_STORAGE_KEY, LEGACY_LOCALE_STORAGE_KEY]) {
+      const stored = window.localStorage.getItem(key) as DashboardLocale | null;
+      if (stored && dashboardLocales.includes(stored)) return stored;
     }
   } catch {
     // Local storage can be unavailable in hardened browser modes.
@@ -601,12 +606,26 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.title = translate(locale, 'document.title').replace('Gnosi', productName);
-    try {
-      window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
-    } catch {
-      // Local storage can be unavailable in hardened browser modes.
-    }
   }, [locale]);
+
+  useEffect(() => {
+    function refreshLocale(event: StorageEvent) {
+      if (event.key !== SHARED_LOCALE_STORAGE_KEY) return;
+      const next = event.newValue as DashboardLocale | null;
+      if (next && dashboardLocales.includes(next)) setLocale(next);
+    }
+    window.addEventListener('storage', refreshLocale);
+    return () => window.removeEventListener('storage', refreshLocale);
+  }, []);
+
+  function changeLocale(next: DashboardLocale) {
+    setLocale(next);
+    try {
+      window.localStorage.setItem(SHARED_LOCALE_STORAGE_KEY, next);
+    } catch {
+      // The current page can still change language without storage.
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -765,7 +784,7 @@ export default function App() {
               </button>
             ))}
           </div>
-          <DashboardLanguagePicker locale={locale} onChange={setLocale} />
+          <DashboardLanguagePicker locale={locale} onChange={changeLocale} />
           <div className="avatar" aria-label={translate(locale, 'top.account')}>
             IG
           </div>
