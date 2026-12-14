@@ -20,6 +20,11 @@
     var(--bg);
 }
 
+[data-dashboard-brand="tracacad"] .dashboard-locale-picker {
+  /* Same surface as the public site's language picker (site.css --panel). */
+  --locale-bg: #121b2a;
+}
+
 [data-dashboard-brand="tracacad"] .brand-mark--image {
   display: block;
   flex: none;
