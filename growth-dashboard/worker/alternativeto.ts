@@ -13,10 +13,14 @@ function numberFrom(patterns: RegExp[], html: string): number {
   return NaN;
 }
 
-export function parseAlternativeTo(html: string): AlternativeToMetrics {
+export function parseAlternativeTo(html: string, project: 'Gnosi' | 'TracaCAD' = 'Gnosi'): AlternativeToMetrics {
   const normalized = html.replace(/\s+/g, ' ');
-  const hasProductMarker =
-    /Gnosi/i.test(normalized) &&
+  const hasProductMarker = project === 'TracaCAD'
+    ? /(?:^Title:|^#|<h1[^>]*>)\s*Tra[cç]a\s*CAD\b/im.test(html) &&
+      /https:\/\/alternativeto\.net\/software\/traca-cad\/about\//i.test(normalized) &&
+      /https:\/\/(?:github\.com\/ismigar\/TracaCAD|tracacad\.temenosismael\.org)(?=[\s/)"'?#]|$)/i.test(normalized) &&
+      !/404 - Page not found/i.test(normalized)
+    : /Gnosi/i.test(normalized) &&
     /AlternativeTo|software\/gnosi--your-digital-second-brain/i.test(normalized);
   if (!hasProductMarker) {
     throw new Error('AlternativeTo product markers were not found');

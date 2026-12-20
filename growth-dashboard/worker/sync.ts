@@ -326,7 +326,7 @@ export async function syncAlternativeTo(env: Env): Promise<void> {
     }
     if (!response) throw new Error('Jina Reader did not return a response');
     if (!response.ok) throw new Error(`Jina Reader returned ${response.status}`);
-    const listing = parseAlternativeTo(await response.text());
+    const listing = parseAlternativeTo(await response.text(), env.GITHUB_REPO === 'TracaCAD' ? 'TracaCAD' : 'Gnosi');
     const metrics = normalizeAlternativeToSnapshot(listing);
     const capturedAt = now();
     await env.DB.batch(
