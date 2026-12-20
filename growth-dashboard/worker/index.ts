@@ -49,6 +49,7 @@ function tracaCadEnvironment(env: Env): Env | null {
     ...env,
     DB: env.TRACACAD_DB,
     GITHUB_REPO: 'TracaCAD',
+    ALTERNATIVETO_URL: 'https://alternativeto.net/software/traca-cad/about/',
     GITHUB_TOKEN: env.TRACACAD_GITHUB_TOKEN,
     DASHBOARD_START_DATE: '2026-12-09',
     DASHBOARD_PUBLIC_URL: TRACACAD_PAGES_DASHBOARD,
@@ -575,6 +576,13 @@ export default {
       const traca = tracaCadEnvironment(env);
       if (traca) context.waitUntil(syncGitHub(traca));
       return;
+    }
+    if (controller.cron === '15 2 * * *' && env.JINA_API_KEY) {
+      const traca = tracaCadEnvironment(env);
+      if (traca) context.waitUntil(syncAlternativeTo(traca).catch(() => {
+        // The reader records failures in the project's sync_runs table.
+        console.warn('TraçaCAD AlternativeTo listing unavailable');
+      }));
     }
     context.waitUntil(runScheduledSync(env, controller.cron === '15 2 * * *'));
   },

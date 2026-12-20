@@ -19,6 +19,14 @@ import {
 } from '../worker/security';
 
 describe('AlternativeTo parser', () => {
+  it('requires the TraçaCAD product and official link before storing metrics', () => {
+    const listing = 'Title: Traça CAD | AlternativeTo\nURL Source: https://alternativeto.net/software/traca-cad/about/\n2 likes No comments or reviews\nhttps://github.com/ismigar/TracaCAD';
+    expect(parseAlternativeTo(listing, 'TracaCAD')).toMatchObject({likes: 2, comments: 0, reviews: 0, rating: 0});
+    for (const invalid of [listing.replace('Traça CAD', 'Gnosi'), listing.replace('ismigar', 'other'), listing + ' 404 - Page not found']) {
+      expect(() => parseAlternativeTo(invalid, 'TracaCAD')).toThrow();
+    }
+  });
+
   it('extracts public product signals from JSON-LD and visible text', () => {
     const html = `
       <html><title>Gnosi | AlternativeTo</title>
