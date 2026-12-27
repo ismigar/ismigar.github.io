@@ -159,7 +159,7 @@ test('shows only mature returns and distinguishes missing data', async ({page}) 
   await page.goto('/');
   await expect(page.locator('.usage-panel')).toContainText('Dades no disponibles');
   await page.route('**/api/dashboard?**', route => route.fulfill({ json: {
-    ...demoData, usage: { today: '2026-12-14', eligible: 4, retained: 1, monthly: 23, macos: 23, history: [{date:'2026-12-14',count:3}] },
+    ...demoData, usage: { today: '2026-12-14', eligible: 4, retained: 1, active: 23, macos: 23, history: [{date:'2026-12-14',count:3}] },
   }}));
   await page.reload();
   await expect(page.locator('.usage-history [role=img]')).toHaveAttribute('title','2026-12-14 · 3');
@@ -167,4 +167,32 @@ test('shows only mature returns and distinguishes missing data', async ({page}) 
   await expect(page.locator('.usage-return')).toContainText('(1/4)');
   await expect(page.locator('.usage-panel')).toContainText('macOS 23');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+
+test('uses the requested UTC window for downloads and activity', async ({page}) => {
+  await page.route('**/api/dashboard?**', route => {
+    const query = new URL(route.request().url()).searchParams;
+    const from = query.get('from')!, to = query.get('to')!;
+    const days = 1 + (Date.parse(to) - Date.parse(from)) / 86400000;
+    const history = Array.from({length: days}, (_,i) => ({
+      date: new Date(Date.parse(from) + i*86400000).toISOString().slice(0,10), count: 1,
+    }));
+    return route.fulfill({json: {
+      ...demoData, range: {from,to},
+      downloads: {...demoData.downloads, newInstallerDownloadsInPeriod:days},
+      usage: {today:to, active:days, history},
+      timeline: history.map(({date}) => ({date, downloads:1, releaseViews:42})),
+    }});
+  });
+  await page.goto('/');
+  for (const days of [30,7,90]) {
+    await page.locator('.range-switch button').getByText(days+' dies').click();
+    await expect(page.locator('.hero-stat strong')).toHaveText(String(days));
+    await expect(page.locator('.usage-history [role=img]')).toHaveCount(days);
+    await expect(page.locator('.usage-panel dd').first()).toHaveText(String(days));
+    await expect(page.locator('.chart-caption strong')).toHaveText(days+' en el període');
+  }
+  await page.locator('.metric-tabs button').getByText('14 d').click();
+  await expect(page.locator('.chart-caption strong')).toHaveText(/ · 42$/);
 });

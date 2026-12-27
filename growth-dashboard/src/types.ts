@@ -20,7 +20,7 @@ export interface Usage {
   history: {date: string; count: number}[];
   daily: number;
   weekly: number;
-  monthly: number;
+  active: number;
   recurring: number;
   updates: number;
   starts: number;

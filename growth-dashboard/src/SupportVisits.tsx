@@ -1,10 +1,10 @@
 import type { DashboardLocale } from './i18n';
 
 const text = {
-  ca: ['Activitat diària · 30 dies', 'Clics de suport des del web', 'Els clics no confirmen una aportació. Els imports i patrocinadors corresponen al conjunt del compte.', 'Veure el perfil compartit'],
-  es: ['Actividad diaria · 30 días', 'Clics de apoyo desde la web', 'Los clics no confirman una aportación. Los importes y patrocinadores corresponden a toda la cuenta.', 'Ver el perfil compartido'],
-  en: ['Daily activity · 30 days', 'Support clicks from the website', 'Clicks do not confirm a contribution. Revenue and sponsors are account-wide.', 'View shared profile'],
-  fr: ['Activité quotidienne · 30 jours', 'Clics de soutien depuis le site', 'Les clics ne confirment pas un don. Les montants et les soutiens concernent tout le compte.', 'Voir le profil partagé'],
+  ca: ['Activitat diària', 'Clics de suport des del web', 'Els clics no confirmen una aportació. Els imports i patrocinadors corresponen al conjunt del compte.', 'Veure el perfil compartit'],
+  es: ['Actividad diaria', 'Clics de apoyo desde la web', 'Los clics no confirman una aportación. Los importes y patrocinadores corresponden a toda la cuenta.', 'Ver el perfil compartido'],
+  en: ['Daily activity', 'Support clicks from the website', 'Clicks do not confirm a contribution. Revenue and sponsors are account-wide.', 'View shared profile'],
+  fr: ['Activité quotidienne', 'Clics de soutien depuis le site', 'Les clics ne confirment pas un don. Les montants et les soutiens concernent tout le compte.', 'Voir le profil partagé'],
 };
 
 export function SupportVisits({locale, visits}: {locale: DashboardLocale; visits: number}) {
