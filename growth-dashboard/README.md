@@ -108,7 +108,9 @@ respectively.
   or people.
 - Desktop installers are counted separately from Word/LibreOffice/Web Clipper
   connectors, updater metadata, and other release artifacts.
-- The daily download series and headline use installer assets only.
+- The daily download series and headline use installer deltas in the selected UTC period.
+  Platform bars use the same deltas. Version and file bars include all asset types.
+  The separately labelled lifetime count includes the initial baseline.
 - GitHub traffic is snapshotted because the upstream window is fourteen days.
 - The first observed release counter is a baseline, not a new download.
 - No IP address or full user agent is stored.
@@ -166,7 +168,8 @@ immediately. A subsequent opt-in is counted separately.
 
 Only authenticated dashboard responses contain counts. Active means a report
 was received. A first opt-in is not necessarily a first launch. A version
-change can include a downgrade. All 30-day categories may overlap. Retention
+change can include a downgrade. Activity counts, platform, repeat use, opt-ins and changes use the selected dates
+within the retained 90 days. Categories may overlap. Retention
 counts installations opting in 37–66 days ago with another report on days
 30–36 after consent, divided by all such opt-ins. These numbers cannot identify
 people, measure nonparticipants or exclude all scripted clients.

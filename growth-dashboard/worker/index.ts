@@ -291,7 +291,7 @@ async function dashboard(request: Request, env: Env): Promise<Response> {
   );
 
   return json(
-    { usage: await usage(env.DB), ...buildDashboard(
+    { usage: await usage(env.DB, from, to), ...buildDashboard(
       current.results as never[],
       previous.results as never[],
       assets.results as never[],

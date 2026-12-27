@@ -137,13 +137,15 @@ describe('release asset deltas', () => {
       newAssetDownloadsInPeriod: 8,
       installerDownloads: 14,
       newInstallerDownloadsInPeriod: 4,
-      connectorDownloads: 6,
-      updaterDownloads: 9,
-      otherDownloads: 2,
+      connectorDownloads: 2,
+      updaterDownloads: 1,
+      otherDownloads: 1,
     });
     expect(dashboard.downloads.byInstallerPlatform).toEqual([
-      { label: 'macOS', value: 14 },
+      { label: 'macOS', value: 4 },
     ]);
+    expect(dashboard.downloads.byVersion).toEqual([{label:'v1.0.0', value:8}]);
+    expect(dashboard.downloads.byAsset.reduce((sum, bar) => sum + bar.value, 0)).toBe(8);
     expect(dashboard.journey[3]).toEqual({ id: 'downloads', value: 4 });
     expect(dashboard.timeline.map((point) => point.downloads)).toEqual([0, 4]);
   });

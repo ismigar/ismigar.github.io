@@ -128,11 +128,11 @@ function formatNumber(
 
 function dateRange(range: RangeKey): { from: string; to: string } {
   const toDate = new Date();
-  const fromDate = new Date();
+  const fromDate = new Date(toDate);
   if (range === 'all') {
     return { from: isTraca ? '2026-12-09' : '2026-07-02', to: toDate.toISOString().slice(0, 10) };
   }
-  fromDate.setDate(toDate.getDate() - (Number(range) - 1));
+  fromDate.setUTCDate(toDate.getUTCDate() - (Number(range) - 1));
   return {
     from: fromDate.toISOString().slice(0, 10),
     to: toDate.toISOString().slice(0, 10),
@@ -239,7 +239,8 @@ function TimelineChart({
   locale: DashboardLocale;
 }) {
   const [activeMetric, setActiveMetric] = useState<TimelineMetric>('downloads');
-  const [selected, setSelected] = useState<number | null>(null);
+  const [hovered, setSelected] = useState<number | null>(null);
+  const selected = hovered !== null && points[hovered] ? hovered : null;
   const values = points.map((point) => point[activeMetric]);
   const max = Math.max(...values, 1);
   const width = 760;
@@ -257,7 +258,7 @@ function TimelineChart({
   const area = `${path} L ${padding.x + plotWidth} ${padding.y + plotHeight} L ${padding.x} ${padding.y + plotHeight} Z`;
   const metricLabels = Object.fromEntries(
     (['redirects', 'repositoryViews', 'releaseViews', 'downloads'] as TimelineMetric[]).map(
-      (metric) => [metric, translate(locale, `metric.${metric}`)],
+      (metric) => [metric, translate(locale, `metric.${metric}`) + (metric === 'releaseViews' ? ' · 14 d' : '')],
     ),
   ) as Record<TimelineMetric, string>;
 
@@ -286,7 +287,7 @@ function TimelineChart({
       </div>
       {points.length ? (
         <>
-          <div className="chart-wrap">
+          <div className="chart-wrap" onMouseLeave={() => setSelected(null)}>
             <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={translate(locale, 'timeline.perDay', { metric: metricLabels[activeMetric] })}>
               <defs>
                 <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
@@ -326,13 +327,15 @@ function TimelineChart({
             </svg>
           </div>
           <div className="chart-caption">
-            <span>{new Intl.DateTimeFormat(localeTags[locale], { day: 'numeric', month: 'short' }).format(new Date(points[0].date))}</span>
+            <span>{new Intl.DateTimeFormat(localeTags[locale], { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(points[0].date))}</span>
             <strong>
               {selected === null
-                ? `${formatNumber(locale, values.reduce((sum, value) => sum + value, 0))} ${translate(locale, 'common.period')}`
-                : `${new Intl.DateTimeFormat(localeTags[locale], { day: 'numeric', month: 'long' }).format(new Date(points[selected].date))}: ${formatNumber(locale, points[selected][activeMetric])}`}
+                ? activeMetric === 'releaseViews'
+                  ? `${points.at(-1)!.date} · ${formatNumber(locale, values.at(-1)!)}`
+                  : `${formatNumber(locale, values.reduce((sum, value) => sum + value, 0))} ${translate(locale, 'common.period')}`
+                : `${new Intl.DateTimeFormat(localeTags[locale], { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(points[selected].date))}: ${formatNumber(locale, points[selected][activeMetric])}`}
             </strong>
-            <span>{new Intl.DateTimeFormat(localeTags[locale], { day: 'numeric', month: 'short' }).format(new Date(points.at(-1)!.date))}</span>
+            <span>{new Intl.DateTimeFormat(localeTags[locale], { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(points.at(-1)!.date))}</span>
           </div>
         </>
       ) : (
@@ -650,6 +653,7 @@ export default function App() {
         return response.json() as Promise<unknown>;
       })
       .then((payload) => {
+        if (controller.signal.aborted) return;
         setData(normalizeDashboardData(payload));
         setDemo(false);
       })
@@ -778,19 +782,20 @@ export default function App() {
         </div>
         <div className="top-actions">
           {demo && <span className="demo-badge">{translate(locale, 'top.sample')}</span>}
-          <div className="range-switch" aria-label={translate(locale, 'top.period')}>
+          {view === 'overview' && <div className="range-switch" aria-label={translate(locale, 'top.period')}>
             {ranges.map((item) => (
               <button
                 type="button"
                 className={range === item ? 'active' : ''}
                 aria-pressed={range === item}
                 key={item}
+                disabled={syncing || alternativeImporting}
                 onClick={() => setRange(item)}
               >
                 {translate(locale, `range.${item}`)}
               </button>
             ))}
-          </div>
+          </div>}
           <DashboardLanguagePicker locale={locale} onChange={changeLocale} />
           <div className="avatar" aria-label={translate(locale, 'top.account')}>
             IG
@@ -806,7 +811,8 @@ export default function App() {
       </nav>}
       <main>
         {view === 'marketplace' && <MarketplacePanel locale={locale} apiFetch={apiFetch} />}
-        {view === 'overview' && data && <>
+        {view === 'overview' && loading && <p role="status">{translate(locale, 'loading')}</p>}
+        {view === 'overview' && !loading && data && <>
         <section className="hero-heading">
           <div>
             <span className="eyebrow">{translate(locale, 'hero.eyebrow', { from: data.range.from, to: data.range.to })}</span>
@@ -814,10 +820,10 @@ export default function App() {
             <p>{translate(locale, 'hero.description').replace('Gnosi', productName)}</p>
           </div>
           <div className="hero-stat">
-            <span>{translate(locale, 'hero.installers')}</span>
-            <strong>{formatNumber(locale, data.downloads.installerDownloads)}</strong>
-            <small>{translate(locale, 'hero.periodDelta', { count: formatNumber(locale, data.downloads.newInstallerDownloadsInPeriod) })}</small>
-            <small>{translate(locale, 'hero.assetTotal', { count: formatNumber(locale, data.downloads.totalAssetDownloads) })}</small>
+            <span>{translate(locale, 'hero.installers')} · {translate(locale, 'common.period')}</span>
+            <strong>{formatNumber(locale, data.downloads.newInstallerDownloadsInPeriod)}</strong>
+            <small>{translate(locale, 'journey.detail.downloads', { total: formatNumber(locale, data.downloads.installerDownloads) })}</small>
+            <small>{translate(locale, 'hero.assetTotal', { count: formatNumber(locale, data.downloads.newAssetDownloadsInPeriod) })} {translate(locale, 'common.period')}</small>
             {!isTraca && <small>{translate(locale, 'hero.downloadClicks', {
               intents: formatNumber(locale, data.downloads.downloadIntentClicks),
               installers: formatNumber(locale, data.downloads.installerLinkClicks),
@@ -908,7 +914,7 @@ export default function App() {
                 <span className="eyebrow">{translate(locale, 'downloads.eyebrow')}</span>
                 <h2>{translate(locale, 'downloads.title')}</h2>
                 <p>{translate(locale, 'downloads.summary', {
-                  installers: formatNumber(locale, data.downloads.installerDownloads),
+                  installers: formatNumber(locale, data.downloads.newInstallerDownloadsInPeriod),
                   connectors: formatNumber(locale, data.downloads.connectorDownloads),
                   updaters: formatNumber(locale, data.downloads.updaterDownloads),
                   other: formatNumber(locale, data.downloads.otherDownloads),

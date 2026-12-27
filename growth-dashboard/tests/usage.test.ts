@@ -35,8 +35,8 @@ test('ingestion separates products, validates, hashes and collapses retries', as
   expect((await post({})).status).toBe(204);
   await post({kind:'update',version:'3.2.1'});
   await post({kind:'active'});
-  expect(await usage(gnosi.db)).toMatchObject({daily:1, weekly:1, monthly:1, starts:1, updates:1, recurring:0});
-  expect(await usage(traca.db)).toMatchObject({monthly:0});
+  expect(await usage(gnosi.db)).toMatchObject({daily:1, weekly:1, active:1, starts:1, updates:1, recurring:0});
+  expect(await usage(traca.db)).toMatchObject({active:0});
   expect((await post({},'tracacad')).status).toBe(204);
   const values = [gnosi,traca].map(({sql}) => sql.prepare('select installation from usage_days').get()?.installation);
   expect(new Set([...values,id]).size).toBe(3);
@@ -52,7 +52,14 @@ test('counts distinct installs in UTC windows, waits for full return window and 
   add('b',66,1); add('b',29);
   add('c',36,1); add('c',0);
   add('d',90,1); add('e',89,1);
-  expect(await usage(db)).toMatchObject({eligible:2,retained:1,daily:1,weekly:2,monthly:3,recurring:1,linux:3});
+  expect(await usage(db)).toMatchObject({eligible:2,retained:1,daily:1,weekly:2,active:3,recurring:1,linux:3});
+  const since = (age:number) => new Date(Date.now()-age*86400000).toISOString().slice(0,10);
+  const week = await usage(db,since(6));
+  expect(week).toMatchObject({active:2,recurring:0,linux:2,starts:0});
+  expect(week?.history).toHaveLength(7);
+  const all = await usage(db,since(180));
+  expect(all?.history).toHaveLength(90);
+  expect(all).toMatchObject({active:4,starts:4});
   await prune(db);
   expect(sql.prepare("SELECT installation FROM usage_days WHERE installation IN ('d','e')").all()).toEqual([{installation:'e'}]);
 });

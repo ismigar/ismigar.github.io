@@ -110,11 +110,14 @@ export function buildDashboard(
     (sum, row) => sum + row.download_count,
     0,
   );
+  const periodAssets = currentAssets.map(row => ({...row, download_count: row.delta}));
   const downloadsForKind = (kind: ReleaseAssetKind) =>
-    latestAssets
+    periodAssets
       .filter((row) => classifyReleaseAsset(row.asset_name) === kind)
       .reduce((sum, row) => sum + row.download_count, 0);
-  const installerDownloads = downloadsForKind('installer');
+  const installerDownloads = latestAssets
+    .filter(row => classifyReleaseAsset(row.asset_name) === 'installer')
+    .reduce((sum, row) => sum + row.download_count, 0);
   const connectorDownloads = downloadsForKind('connector');
   const updaterDownloads = downloadsForKind('updater');
   const otherDownloads = downloadsForKind('other');
@@ -238,14 +241,14 @@ export function buildDashboard(
       connectorDownloads,
       updaterDownloads,
       otherDownloads,
-      byVersion: groupAssets(latestAssets, (row) => row.release_tag),
+      byVersion: groupAssets(periodAssets, (row) => row.release_tag),
       byInstallerPlatform: groupAssets(
-        latestAssets.filter(
+        periodAssets.filter(
           (row) => classifyReleaseAsset(row.asset_name) === 'installer',
         ),
         (row) => extractPlatform(row.asset_name),
       ),
-      byAsset: groupAssets(latestAssets, (row) => row.asset_name),
+      byAsset: groupAssets(periodAssets, (row) => row.asset_name),
     },
     community: {
       stars: latestMetric(currentRows, 'stars'),
@@ -271,7 +274,7 @@ export function buildDashboard(
       mrr,
       oneTimeRevenue,
       fromAlternativeTo: new Set(
-        sponsorRows
+        periodSponsorRows
           .filter((row) => row.source === 'alternativeto')
           .map((row) => String(row.sponsor_hash)),
       ).size,
