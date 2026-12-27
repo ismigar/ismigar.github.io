@@ -823,8 +823,8 @@ export default function App() {
         <section className="hero-heading">
           <div>
             <span className="eyebrow">{translate(locale, 'hero.eyebrow', { from: data.range.from, to: data.range.to })}</span>
-            <h1>{translate(locale, 'hero.title')}</h1>
-            <p>{translate(locale, 'hero.description').replace('Gnosi', productName)}</p>
+            <h1>{translate(locale, 'hero.title', { product: productName })}</h1>
+            <p>{translate(locale, 'hero.description')}</p>
           </div>
           <div className="hero-stat">
             <span>{translate(locale, 'hero.installers')} · {scope}</span>

@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 
 test('renders the complete growth story and changes date range', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'De la descoberta a la comunitat' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Descàrregues i ús de Gnosi' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'De la descoberta a la descàrrega' })).toBeVisible();
   await expect(page.getByText('Noves descàrregues d’instal·ladors')).toBeVisible();
   await expect(page.getByText('Aquestes xifres no formen un embut de conversió', { exact: false })).toBeVisible();
@@ -30,16 +30,16 @@ test('switches the complete dashboard between Catalan, Spanish, and English', as
   await page.goto('/');
   await page.locator('.dashboard-locale-picker summary').click();
   await page.getByRole('button', { name: 'Español', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Del descubrimiento a la comunidad' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Descargas y uso de Gnosi' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Del descubrimiento a la descarga' })).toBeVisible();
   await page.locator('.dashboard-locale-picker summary').click();
   await page.getByRole('button', { name: 'English', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'From discovery to community' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Gnosi downloads and usage' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'From discovery to download' })).toBeVisible();
   await expect(page.getByTitle('partial')).toContainText('GitHub Sponsors');
   await expect(page.getByTitle('Actualització pendent')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'From discovery to community' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Gnosi downloads and usage' })).toBeVisible();
 });
 
 test('runs an authenticated GitHub synchronization and refreshes the dashboard', async ({ page }) => {
@@ -86,7 +86,7 @@ test('uses the website language dropdown between period and account', async ({ p
   await expect(picker).not.toHaveAttribute('open', '');
   await expect(summary).toBeFocused();
   await summary.click();
-  await page.getByRole('heading', { name: 'De la descoberta a la comunitat' }).click();
+  await page.getByRole('heading', { name: 'Descàrregues i ús de Gnosi' }).click();
   await expect(picker).not.toHaveAttribute('open', '');
 });
 
