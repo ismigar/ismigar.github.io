@@ -227,6 +227,20 @@ async function handleRedirect(request: Request, env: Env, destination: string): 
   return Response.redirect(targetUrl.toString(), 302);
 }
 
+// Keep first readings, resets and metadata changes without transferring every poll.
+export const assetChangesSql = `
+  SELECT asset_id, release_tag, asset_name, captured_at, period_date, download_count
+  FROM (
+    SELECT *, lag(download_count) OVER history AS previous_count,
+      lag(asset_name) OVER history AS previous_name,
+      lag(release_tag) OVER history AS previous_tag
+    FROM release_asset_snapshots WHERE period_date <= ?
+    WINDOW history AS (PARTITION BY asset_id ORDER BY captured_at)
+  )
+  WHERE previous_count IS NOT download_count OR previous_name IS NOT asset_name
+     OR previous_tag IS NOT release_tag
+  ORDER BY asset_id, captured_at`;
+
 async function dashboard(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const today = new Date().toISOString().slice(0, 10);
@@ -256,17 +270,15 @@ async function dashboard(request: Request, env: Env): Promise<Response> {
     WHERE position = 1
     ORDER BY period_date, source, metric, dimension`;
 
-  const [current, previous, assets, redirects, sponsors, syncs] = await Promise.all([
+  const [current, previous, assets, assetDates, redirects, sponsors, syncs] = await Promise.all([
     env.DB.prepare(latestSnapshotsSql).bind(from, to).all(),
     env.DB.prepare(latestSnapshotsSql).bind(previousFrom, previousTo).all(),
     env.DB.prepare(
-      `SELECT asset_id, release_tag, asset_name, captured_at, period_date, download_count
-       FROM release_asset_snapshots
-       WHERE period_date <= ?
-       ORDER BY asset_id, captured_at`,
-    )
-      .bind(to)
-      .all(),
+      assetChangesSql,
+    ).bind(to).all(),
+    env.DB.prepare(
+      'SELECT DISTINCT period_date FROM release_asset_snapshots WHERE period_date BETWEEN ? AND ?',
+    ).bind(from, to).all(),
     env.DB.prepare(
       `SELECT substr(occurred_at, 1, 10) AS period_date, COUNT(*) AS value
        FROM redirect_events
@@ -304,6 +316,7 @@ async function dashboard(request: Request, env: Env): Promise<Response> {
       previousFrom,
       previousTo,
       allTime,
+      assetDates.results.map(row => String(row.period_date)),
     ) },
   );
 }
