@@ -162,7 +162,7 @@ interface GitHubReferrer {
 
 interface GitHubRelease {
   tag_name: string;
-  assets: Array<{ id: number; name: string; download_count: number }>;
+  assets: Array<{ id: number; name: string; created_at: string; download_count: number }>;
 }
 
 interface GitHubIssue {
@@ -281,6 +281,14 @@ export async function syncGitHub(env: Env): Promise<void> {
     for (const [date, value] of prsMerged) {
       addMetric('pull_requests_merged', value, date);
     }
+
+    const origins = releases.flatMap(release => release.assets
+      .filter(asset => asset.created_at)
+      .map(asset => [asset.id, asset.created_at]));
+    statements.push(env.DB.prepare(
+      `INSERT OR IGNORE INTO release_asset_origins(asset_id, created_at)
+       SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?)`,
+    ).bind(JSON.stringify(origins)));
 
     for (const release of releases) {
       for (const asset of release.assets) {

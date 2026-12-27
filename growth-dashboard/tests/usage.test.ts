@@ -93,6 +93,7 @@ test('compressed readings retain totals, dates, renames and counter resets', () 
   sql.exec(readFileSync('migrations/0001_initial.sql','utf8'));
   const insert = sql.prepare('INSERT INTO release_asset_snapshots VALUES (1, ?, ?, ?, ?, ?)');
   const dates = [10,10,12,12,1,3,3,42].map((count,index) => {
+    if (index === 3) sql.exec(readFileSync('migrations/0004_asset_history.sql','utf8'));
     const day = '2026-01-0'+(index+1);
     insert.run(index<6?'v1':'v2',index<3?'a.exe':'b.exe',day+'T12:00:00Z',day,count);
     return day;
@@ -105,4 +106,32 @@ test('compressed readings retain totals, dates, renames and counter resets', () 
       dates[0],dates[6],'2025-12-25','2025-12-31',all,observed);
     expect(report(compressed,dates)).toEqual({...report(raw,[]), generatedAt:expect.any(String)});
   }
+});
+
+test('initial counts require a complete interval and are never added twice', () => {
+  const {sql} = database();
+  sql.exec(readFileSync('migrations/0001_initial.sql','utf8'));
+  sql.exec(readFileSync('migrations/0004_asset_history.sql','utf8'));
+  sql.exec(`
+    INSERT INTO release_asset_origins VALUES (1,'2026-03-01T22:00:00Z'),(2,'2026-03-02T04:00:00Z');
+    INSERT INTO release_asset_snapshots VALUES
+      (1,'v1','a.exe','2026-03-02T10:00:00Z','2026-03-02',8),
+      (1,'v1','a.exe','2026-03-03T10:00:00Z','2026-03-03',10),
+      (1,'v1','a.exe','2026-03-02T08:00:00Z','2026-03-02',7),
+      (2,'v2','a.dmg','2026-03-02T09:00:00Z','2026-03-02',3),
+      (3,'v3','old.dmg','2026-03-02T09:00:00Z','2026-03-02',4);
+  `);
+  const assets = sql.prepare(assetChangesSql).all('2026-03-03');
+  const report = (from:string, all=false) => buildDashboard([],[],assets as never[],new Map(),[],[],
+    from,'2026-03-03','2026-02-01','2026-02-28',all);
+  const full = report('2026-03-01');
+  expect(full.downloads).toMatchObject({newInstallerDownloadsInPeriod:13, newAssetDownloadsInPeriod:13,
+    installerIntervals:[{from:'2026-03-01',to:'2026-03-02',count:7,included:true}]});
+  expect(full.timeline.map(row=>row.downloads)).toEqual([4,2]);
+  expect(full.downloads.byVersion).toEqual([{label:'v1',value:10},{label:'v2',value:3}]);
+  const partial = report('2026-03-02');
+  expect(partial.journey[3].value).toBe(6);
+  expect(partial.downloads.installerIntervals[0]).toMatchObject({count:7,included:false});
+  expect(report('2026-03-03').downloads.installerIntervals).toEqual([]);
+  expect(report('2026-03-01',true).journey[3].value).toBe(17);
 });

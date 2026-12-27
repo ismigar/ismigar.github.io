@@ -10,6 +10,7 @@ interface SnapshotRow {
 }
 
 interface AssetRow {
+  created_at?: string | null;
   asset_id: number;
   release_tag: string;
   asset_name: string;
@@ -60,7 +61,9 @@ export function calculateAssetDeltas(rows: AssetRow[]) {
     const baseline = previous.get(row.asset_id);
     const delta = baseline === undefined ? 0 : Math.max(0, row.download_count - baseline);
     previous.set(row.asset_id, row.download_count);
-    return { ...row, delta };
+    const start = row.created_at?.slice(0, 10);
+    const initialFrom = baseline === undefined && start && start <= row.period_date ? start : null;
+    return { ...row, delta, initialFrom };
   });
 }
 
@@ -94,7 +97,28 @@ export function buildDashboard(
   assetDates: string[] = [],
 ): DashboardResponse {
   const assetDeltas = calculateAssetDeltas(assets);
-  const currentAssets = assetDeltas.filter((row) => row.period_date >= from && row.period_date <= to);
+  // An initial counter covers [creation, first observation]. Only a fully
+  // contained interval contributes to the period. Never assign a multi-day
+  // count to the day of the first sync.
+  const windowAssets = (start: string, end: string) => assetDeltas
+    .filter(row => row.period_date >= start && row.period_date <= end)
+    .map(row => ({
+      ...row,
+      delta: row.initialFrom && row.initialFrom >= start ? row.download_count : row.delta,
+    }));
+  const currentAssets = windowAssets(from, to);
+  const intervals = new Map<string, {from: string; to: string; count: number; included: boolean}>();
+  for (const row of currentAssets) {
+    if (!row.initialFrom || row.initialFrom === row.period_date || !row.download_count ||
+        classifyReleaseAsset(row.asset_name) !== 'installer') continue;
+    const key = row.initialFrom + '/' + row.period_date;
+    const interval = intervals.get(key) ?? {
+      from: row.initialFrom, to: row.period_date, count: 0, included: allTime || row.initialFrom >= from,
+    };
+    interval.count += row.download_count;
+    intervals.set(key, interval);
+  }
+  const installerIntervals = [...intervals.values()].sort((a,b) => a.from.localeCompare(b.from));
   const newAssetDownloadsInPeriod = currentAssets.reduce(
     (sum, row) => sum + row.delta,
     0,
@@ -112,7 +136,7 @@ export function buildDashboard(
     (sum, row) => sum + row.download_count,
     0,
   );
-  // Initial counts belong to the lifetime total, but have no known download date.
+  // Lifetime totals include readings for deleted assets whose creation date is unknown.
   const periodAssets = allTime ? latestAssets : currentAssets.map(row => ({...row, download_count: row.delta}));
   const downloadsForKind = (kind: ReleaseAssetKind) =>
     periodAssets
@@ -124,8 +148,7 @@ export function buildDashboard(
   const connectorDownloads = downloadsForKind('connector');
   const updaterDownloads = downloadsForKind('updater');
   const otherDownloads = downloadsForKind('other');
-  const previousInstallerDownloads = assetDeltas
-    .filter((row) => row.period_date >= previousFrom && row.period_date <= previousTo)
+  const previousInstallerDownloads = windowAssets(previousFrom, previousTo)
     .filter((row) => classifyReleaseAsset(row.asset_name) === 'installer')
     .reduce((sum, row) => sum + row.delta, 0);
   const downloadIntentClicks = sumMetric(currentRows, 'download_intents');
@@ -147,6 +170,7 @@ export function buildDashboard(
         .filter(
           (row) =>
             row.period_date === date &&
+            (!row.initialFrom || row.initialFrom === date) &&
             classifyReleaseAsset(row.asset_name) === 'installer',
         )
         .reduce((sum, row) => sum + row.delta, 0),
@@ -235,6 +259,7 @@ export function buildDashboard(
       ),
     },
     downloads: {
+      installerIntervals,
       totalAssetDownloads,
       newAssetDownloadsInPeriod,
       installerDownloads,

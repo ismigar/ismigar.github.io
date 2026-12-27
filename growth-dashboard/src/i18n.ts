@@ -13,6 +13,11 @@ export const localeTags: Record<DashboardLocale, string> = {
 const translations: Record<DashboardLocale, Record<string, string>> = {
   ca: {
     ...marketplaceTranslations.ca,
+    'timeline.bounds': '{total} en total · {dated} amb dia conegut · {bounded} amb interval · {undated} sense data',
+    'timeline.intervals': 'Intervals de descàrrega (UTC)',
+    'timeline.included': 'Incloses',
+    'timeline.excluded': 'Fora del recompte per coincidència parcial',
+    'timeline.possible': 'Fins a {count} més podrien correspondre al període. Vegeu els intervals al gràfic.',
     'timeline.lifetime': '{total} en total · {dated} amb data · {undated} sense data',
     'document.title': 'Gnosi · Estadístiques',
     "source.notConfigured": "Font pendent de configurar.",
@@ -127,6 +132,11 @@ const translations: Record<DashboardLocale, Record<string, string>> = {
   },
   es: {
     ...marketplaceTranslations.es,
+    'timeline.bounds': '{total} en total · {dated} con día conocido · {bounded} con intervalo · {undated} sin fecha',
+    'timeline.intervals': 'Intervalos de descarga (UTC)',
+    'timeline.included': 'Incluidas',
+    'timeline.excluded': 'Excluidas por coincidencia parcial',
+    'timeline.possible': 'Hasta {count} más podrían corresponder al período. Consulta los intervalos del gráfico.',
     'timeline.lifetime': '{total} en total · {dated} con fecha · {undated} sin fecha',
     'document.title': 'Gnosi · Estadísticas',
     "source.notConfigured": "Fuente pendiente de configurar.",
@@ -154,6 +164,11 @@ const translations: Record<DashboardLocale, Record<string, string>> = {
   },
   en: {
     ...marketplaceTranslations.en,
+    'timeline.bounds': '{total} total · {dated} with known day · {bounded} within intervals · {undated} undated',
+    'timeline.intervals': 'Download intervals (UTC)',
+    'timeline.included': 'Included',
+    'timeline.excluded': 'Excluded due to partial overlap',
+    'timeline.possible': 'Up to {count} more may fall within this period. See the chart for intervals.',
     'timeline.lifetime': '{total} total · {dated} dated · {undated} undated',
     'document.title': 'Gnosi · Statistics',
     "source.notConfigured": "This source has not been configured.",
@@ -181,6 +196,11 @@ const translations: Record<DashboardLocale, Record<string, string>> = {
   },
   fr: {
     ...marketplaceTranslations.fr,
+    'timeline.bounds': '{total} au total · {dated} avec jour connu · {bounded} par intervalle · {undated} sans date',
+    'timeline.intervals': 'Intervalles de téléchargement (UTC)',
+    'timeline.included': 'Inclus',
+    'timeline.excluded': 'Exclus pour chevauchement partiel',
+    'timeline.possible': 'Jusqu’à {count} autres pourraient appartenir à cette période. Voir les intervalles du graphique.',
     'timeline.lifetime': '{total} au total · {dated} datés · {undated} sans date',
     "document.title": "Gnosi · Statistiques",
     "source.notConfigured": "Cette source reste à configurer.",

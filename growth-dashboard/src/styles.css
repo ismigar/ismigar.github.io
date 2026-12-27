@@ -450,3 +450,7 @@ footer { justify-content: space-between; padding: 22px 0 28px; color: #52647f; f
 .usage-history div span { flex: 1; background: var(--border); display: flex; align-items: end; }
 .usage-history i { width: 100%; background: var(--mint); }
 .usage-history small { display: flex; justify-content: space-between; }
+
+.download-intervals { font-size: 13px; line-height: 1.6; margin-bottom: 12px; }
+.download-intervals summary { cursor: pointer; color: var(--mint); }
+.download-intervals ul { padding-inline-start: 18px; }

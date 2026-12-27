@@ -229,10 +229,12 @@ function Journey({
 }
 
 function TimelineChart({
+  intervals = [],
   total,
   points,
   locale,
 }: {
+  intervals?: DashboardData['downloads']['installerIntervals'];
   total?: number;
   points: TimelinePoint[];
   locale: DashboardLocale;
@@ -242,7 +244,8 @@ function TimelineChart({
   const selected = hovered !== null && points[hovered] ? hovered : null;
   const values = points.map((point) => point[activeMetric]);
   const sum = values.reduce((a,b) => a+b, 0);
-  const lifetime = activeMetric === 'downloads' && total !== undefined;
+  const showSummary = activeMetric === 'downloads' && total !== undefined;
+  const included = intervals.reduce((n, row) => n + (row.included ? row.count : 0), 0);
   const max = Math.max(...values, 1);
   const width = 760;
   const height = 230;
@@ -327,18 +330,25 @@ function TimelineChart({
               })}
             </svg>
           </div>
-          {lifetime && <p>{translate(locale, 'timeline.lifetime', {
+          {showSummary && <p>{translate(locale, intervals.length ? 'timeline.bounds' : 'timeline.lifetime', {
+            bounded: formatNumber(locale, included),
             total: formatNumber(locale, total),
             dated: formatNumber(locale, sum),
-            undated: formatNumber(locale, Math.max(0, total - sum)),
+            undated: formatNumber(locale, Math.max(0, total - sum - included)),
           })}</p>}
+          {showSummary && intervals.length > 0 && <details className="download-intervals">
+            <summary>{translate(locale, 'timeline.intervals')}</summary>
+            <ul>{intervals.map(row => <li key={row.from + row.to}>
+              {row.from} – {row.to} · {formatNumber(locale, row.count)} · {translate(locale, row.included ? 'timeline.included' : 'timeline.excluded')}
+            </li>)}</ul>
+          </details>}
           <div className="chart-caption">
             <span>{new Intl.DateTimeFormat(localeTags[locale], { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(points[0].date))}</span>
             <strong>
               {selected === null
                 ? activeMetric === 'releaseViews'
                   ? `${points.at(-1)!.date} · ${formatNumber(locale, values.at(-1)!)}`
-                  : lifetime ? '' : `${formatNumber(locale, sum)} ${translate(locale, 'common.period')}`
+                  : showSummary ? '' : `${formatNumber(locale, sum)} ${translate(locale, 'common.period')}`
                 : `${new Intl.DateTimeFormat(localeTags[locale], { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(points[selected].date))}: ${formatNumber(locale, points[selected][activeMetric])}`}
             </strong>
             <span>{new Intl.DateTimeFormat(localeTags[locale], { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(points.at(-1)!.date))}</span>
@@ -776,6 +786,8 @@ export default function App() {
 
   const allTime = range === 'all';
   const installers = allTime ? data?.downloads.installerDownloads : data?.downloads.newInstallerDownloadsInPeriod;
+  const intervals = data?.downloads.installerIntervals ?? [];
+  const possible = intervals.reduce((n, row) => n + (row.included ? 0 : row.count), 0);
   const scope = translate(locale, allTime ? 'range.all' : 'common.period');
 
   return (
@@ -830,6 +842,9 @@ export default function App() {
           <div className="hero-stat">
             <span>{translate(locale, 'hero.installers')} · {scope}</span>
             <strong>{formatNumber(locale, installers ?? 0)}</strong>
+            {possible > 0 && <small>{translate(locale, 'timeline.possible', {
+              count: formatNumber(locale, possible),
+            })}</small>}
             {!allTime && <small>{translate(locale, 'journey.detail.downloads', { total: formatNumber(locale, data.downloads.installerDownloads) })}</small>}
             <small>{translate(locale, 'hero.assetTotal', { count: formatNumber(locale, allTime ? data.downloads.totalAssetDownloads : data.downloads.newAssetDownloadsInPeriod) })} {allTime ? '' : scope}</small>
             {!isTraca && <small>{translate(locale, 'hero.downloadClicks', {
@@ -850,7 +865,7 @@ export default function App() {
 
         <div className="primary-grid">
           <Journey allTime={allTime} data={data} locale={locale} />
-          <TimelineChart total={allTime ? installers : undefined} points={data.timeline} locale={locale} />
+          <TimelineChart intervals={intervals} total={allTime || intervals.length ? installers : undefined} points={data.timeline} locale={locale} />
         </div>
 
         <section className="branch-intro">

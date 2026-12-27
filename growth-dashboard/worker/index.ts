@@ -227,19 +227,14 @@ async function handleRedirect(request: Request, env: Env, destination: string): 
   return Response.redirect(targetUrl.toString(), 302);
 }
 
-// Keep first readings, resets and metadata changes without transferring every poll.
+// Drive the join from the compact change index, even before SQLite has statistics.
 export const assetChangesSql = `
-  SELECT asset_id, release_tag, asset_name, captured_at, period_date, download_count
-  FROM (
-    SELECT *, lag(download_count) OVER history AS previous_count,
-      lag(asset_name) OVER history AS previous_name,
-      lag(release_tag) OVER history AS previous_tag
-    FROM release_asset_snapshots WHERE period_date <= ?
-    WINDOW history AS (PARTITION BY asset_id ORDER BY captured_at)
-  )
-  WHERE previous_count IS NOT download_count OR previous_name IS NOT asset_name
-     OR previous_tag IS NOT release_tag
-  ORDER BY asset_id, captured_at`;
+  SELECT s.*, o.created_at AS created_at
+  FROM release_asset_changes c
+  CROSS JOIN release_asset_snapshots s ON s.asset_id = c.asset_id AND s.captured_at = c.captured_at
+  LEFT JOIN release_asset_origins o ON o.asset_id = c.asset_id
+  WHERE s.period_date <= ?
+  ORDER BY c.asset_id, c.captured_at`;
 
 async function dashboard(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
@@ -277,7 +272,7 @@ async function dashboard(request: Request, env: Env): Promise<Response> {
       assetChangesSql,
     ).bind(to).all(),
     env.DB.prepare(
-      'SELECT DISTINCT period_date FROM release_asset_snapshots WHERE period_date BETWEEN ? AND ?',
+      'SELECT period_date FROM release_asset_days WHERE period_date BETWEEN ? AND ?',
     ).bind(from, to).all(),
     env.DB.prepare(
       `SELECT substr(occurred_at, 1, 10) AS period_date, COUNT(*) AS value
