@@ -14,13 +14,14 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('renders the complete growth story and changes date range', async ({ page }) => {
+test('renders dashboard metrics and changes date range', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Descàrregues i ús de Gnosi' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'De la descoberta a la descàrrega' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Clics, visites i descàrregues' })).toBeVisible();
   await expect(page.getByText('Noves descàrregues d’instal·ladors')).toBeVisible();
-  await expect(page.getByText('Aquestes xifres no formen un embut de conversió', { exact: false })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Participació i confiança' })).toBeVisible();
+  await expect(page.getByText('Aquestes dades no permeten calcular quin percentatge de visites', { exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Activitat del repositori' })).toBeVisible();
+  await expect(page.locator('.rating strong')).toHaveText('4,7 de 5');
   await expect(page.getByRole('heading', { name: 'Patrocinis' })).toBeVisible();
   await page.getByRole('button', { name: '7 dies' }).click();
   await expect(page.getByRole('button', { name: '7 dies' })).toHaveAttribute('aria-pressed', 'true');
@@ -31,11 +32,11 @@ test('switches the complete dashboard between Catalan, Spanish, and English', as
   await page.locator('.dashboard-locale-picker summary').click();
   await page.getByRole('button', { name: 'Español', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Descargas y uso de Gnosi' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Del descubrimiento a la descarga' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Clics, visitas y descargas' })).toBeVisible();
   await page.locator('.dashboard-locale-picker summary').click();
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Gnosi downloads and usage' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'From discovery to download' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Clicks, views and downloads' })).toBeVisible();
   await expect(page.getByTitle('partial')).toContainText('GitHub Sponsors');
   await expect(page.getByTitle('Actualització pendent')).toHaveCount(0);
   await page.reload();
@@ -52,7 +53,7 @@ test('imports a manual AlternativeTo snapshot', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Actualitza les dades' }).click();
   await page.getByLabel('Likes').fill('1');
-  await page.getByRole('button', { name: 'Desa el snapshot' }).click();
+  await page.getByRole('button', { name: 'Desa les dades' }).click();
   await expect(page.getByRole('status')).toHaveText('AlternativeTo actualitzat');
 });
 

@@ -39,7 +39,7 @@ export const marketplaceTranslations: Record<DashboardLocale, Record<string, str
     "marketplace.plugin": "Complement",
     "marketplace.vault-template": "Plantilla de Vault",
     "marketplace.navigation": "Seccions del dashboard",
-    "marketplace.nav_overview": "Comunitat",
+    "marketplace.nav_overview": "Resum",
     "marketplace.nav_marketplace": "Marketplace"
   },
   "es": {
@@ -80,7 +80,7 @@ export const marketplaceTranslations: Record<DashboardLocale, Record<string, str
     "marketplace.plugin": "Complemento",
     "marketplace.vault-template": "Plantilla de Vault",
     "marketplace.navigation": "Secciones del dashboard",
-    "marketplace.nav_overview": "Comunidad",
+    "marketplace.nav_overview": "Resumen",
     "marketplace.nav_marketplace": "Marketplace"
   },
   "en": {
@@ -121,7 +121,7 @@ export const marketplaceTranslations: Record<DashboardLocale, Record<string, str
     "marketplace.plugin": "Plugin",
     "marketplace.vault-template": "Vault template",
     "marketplace.navigation": "Dashboard sections",
-    "marketplace.nav_overview": "Community",
+    "marketplace.nav_overview": "Overview",
     "marketplace.nav_marketplace": "Marketplace"
   },
   "fr": {
@@ -162,7 +162,7 @@ export const marketplaceTranslations: Record<DashboardLocale, Record<string, str
     "marketplace.plugin": "Extension",
     "marketplace.vault-template": "Modèle de Vault",
     "marketplace.navigation": "Sections du tableau de bord",
-    "marketplace.nav_overview": "Communauté",
+    "marketplace.nav_overview": "Vue d’ensemble",
     "marketplace.nav_marketplace": "Marketplace"
   }
 };
