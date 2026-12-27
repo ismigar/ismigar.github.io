@@ -126,17 +126,12 @@ function formatNumber(
   }).format(value);
 }
 
-function dateRange(range: RangeKey): { from: string; to: string } {
-  const toDate = new Date();
-  const fromDate = new Date(toDate);
-  if (range === 'all') {
-    return { from: isTraca ? '2026-12-09' : '2026-07-02', to: toDate.toISOString().slice(0, 10) };
-  }
-  fromDate.setUTCDate(toDate.getUTCDate() - (Number(range) - 1));
-  return {
-    from: fromDate.toISOString().slice(0, 10),
-    to: toDate.toISOString().slice(0, 10),
-  };
+function dashboardPath(range: RangeKey): string {
+  if (range === 'all') return '/api/dashboard?range=all';
+  const to = new Date();
+  const from = new Date(to);
+  from.setUTCDate(to.getUTCDate() - (Number(range) - 1));
+  return `/api/dashboard?from=${from.toISOString().slice(0, 10)}&to=${to.toISOString().slice(0, 10)}`;
 }
 
 function Icon({ name }: { name: string }) {
@@ -166,10 +161,12 @@ function Delta({ value, locale }: { value: number; locale: DashboardLocale }) {
 }
 
 function Journey({
+  allTime,
   data,
   locale,
 }: {
   data: DashboardData;
+  allTime: boolean;
   locale: DashboardLocale;
 }) {
   const max = Math.max(...data.journey.map((step) => step.value ?? 0), 1);
@@ -203,7 +200,7 @@ function Journey({
               <div className="funnel-meta">
                 <span className="step-number">0{index + 1}</span>
                 <span>
-                  {translate(locale, `journey.${step.id}`)}
+                  {translate(locale, allTime && step.id === 'downloads' ? 'hero.installers' : `journey.${step.id}`)}
                   <small className="step-detail">{stepDetail(step.id, step.value)}</small>
                 </span>
                 <strong>
@@ -232,9 +229,11 @@ function Journey({
 }
 
 function TimelineChart({
+  total,
   points,
   locale,
 }: {
+  total?: number;
   points: TimelinePoint[];
   locale: DashboardLocale;
 }) {
@@ -242,6 +241,8 @@ function TimelineChart({
   const [hovered, setSelected] = useState<number | null>(null);
   const selected = hovered !== null && points[hovered] ? hovered : null;
   const values = points.map((point) => point[activeMetric]);
+  const sum = values.reduce((a,b) => a+b, 0);
+  const lifetime = activeMetric === 'downloads' && total !== undefined;
   const max = Math.max(...values, 1);
   const width = 760;
   const height = 230;
@@ -326,13 +327,18 @@ function TimelineChart({
               })}
             </svg>
           </div>
+          {lifetime && <p>{translate(locale, 'timeline.lifetime', {
+            total: formatNumber(locale, total),
+            dated: formatNumber(locale, sum),
+            undated: formatNumber(locale, Math.max(0, total - sum)),
+          })}</p>}
           <div className="chart-caption">
             <span>{new Intl.DateTimeFormat(localeTags[locale], { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(points[0].date))}</span>
             <strong>
               {selected === null
                 ? activeMetric === 'releaseViews'
                   ? `${points.at(-1)!.date} · ${formatNumber(locale, values.at(-1)!)}`
-                  : `${formatNumber(locale, values.reduce((sum, value) => sum + value, 0))} ${translate(locale, 'common.period')}`
+                  : lifetime ? '' : `${formatNumber(locale, sum)} ${translate(locale, 'common.period')}`
                 : `${new Intl.DateTimeFormat(localeTags[locale], { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(points[selected].date))}: ${formatNumber(locale, points[selected][activeMetric])}`}
             </strong>
             <span>{new Intl.DateTimeFormat(localeTags[locale], { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(points.at(-1)!.date))}</span>
@@ -639,10 +645,9 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const selectedRange = dateRange(range);
     setLoading(true);
     setError('');
-    apiFetch(`/api/dashboard?from=${selectedRange.from}&to=${selectedRange.to}`, {
+    apiFetch(dashboardPath(range), {
       signal: controller.signal,
       headers: { Accept: 'application/json' },
     })
@@ -677,7 +682,6 @@ export default function App() {
   }, [locale, range]);
 
   async function syncGitHubNow(): Promise<void> {
-    const selectedRange = dateRange(range);
     setSyncing(true);
     setSyncMessage('');
     try {
@@ -689,7 +693,7 @@ export default function App() {
         throw new Error(translate(locale, 'error.sync', { status: syncResponse.status }));
       }
       const dashboardResponse = await apiFetch(
-        `/api/dashboard?from=${selectedRange.from}&to=${selectedRange.to}`,
+        dashboardPath(range),
         { headers: { Accept: 'application/json' } },
       );
       if (!dashboardResponse.ok) {
@@ -708,7 +712,6 @@ export default function App() {
   }
 
   async function importAlternativeToNow(snapshot: AlternativeToDraft): Promise<boolean> {
-    const selectedRange = dateRange(range);
     setAlternativeImporting(true);
     setAlternativeImportMessage('');
     try {
@@ -721,7 +724,7 @@ export default function App() {
         throw new Error(translate(locale, 'error.import', { status: importResponse.status }));
       }
       const dashboardResponse = await apiFetch(
-        `/api/dashboard?from=${selectedRange.from}&to=${selectedRange.to}`,
+        dashboardPath(range),
         { headers: { Accept: 'application/json' } },
       );
       if (!dashboardResponse.ok) {
@@ -769,6 +772,10 @@ export default function App() {
       </main>
     );
   }
+
+  const allTime = range === 'all';
+  const installers = allTime ? data?.downloads.installerDownloads : data?.downloads.newInstallerDownloadsInPeriod;
+  const scope = translate(locale, allTime ? 'range.all' : 'common.period');
 
   return (
     <div className="app-shell">
@@ -820,10 +827,10 @@ export default function App() {
             <p>{translate(locale, 'hero.description').replace('Gnosi', productName)}</p>
           </div>
           <div className="hero-stat">
-            <span>{translate(locale, 'hero.installers')} · {translate(locale, 'common.period')}</span>
-            <strong>{formatNumber(locale, data.downloads.newInstallerDownloadsInPeriod)}</strong>
-            <small>{translate(locale, 'journey.detail.downloads', { total: formatNumber(locale, data.downloads.installerDownloads) })}</small>
-            <small>{translate(locale, 'hero.assetTotal', { count: formatNumber(locale, data.downloads.newAssetDownloadsInPeriod) })} {translate(locale, 'common.period')}</small>
+            <span>{translate(locale, 'hero.installers')} · {scope}</span>
+            <strong>{formatNumber(locale, installers ?? 0)}</strong>
+            {!allTime && <small>{translate(locale, 'journey.detail.downloads', { total: formatNumber(locale, data.downloads.installerDownloads) })}</small>}
+            <small>{translate(locale, 'hero.assetTotal', { count: formatNumber(locale, allTime ? data.downloads.totalAssetDownloads : data.downloads.newAssetDownloadsInPeriod) })} {allTime ? '' : scope}</small>
             {!isTraca && <small>{translate(locale, 'hero.downloadClicks', {
               intents: formatNumber(locale, data.downloads.downloadIntentClicks),
               installers: formatNumber(locale, data.downloads.installerLinkClicks),
@@ -841,8 +848,8 @@ export default function App() {
         />
 
         <div className="primary-grid">
-          <Journey data={data} locale={locale} />
-          <TimelineChart points={data.timeline} locale={locale} />
+          <Journey allTime={allTime} data={data} locale={locale} />
+          <TimelineChart total={allTime ? installers : undefined} points={data.timeline} locale={locale} />
         </div>
 
         <section className="branch-intro">
@@ -914,7 +921,7 @@ export default function App() {
                 <span className="eyebrow">{translate(locale, 'downloads.eyebrow')}</span>
                 <h2>{translate(locale, 'downloads.title')}</h2>
                 <p>{translate(locale, 'downloads.summary', {
-                  installers: formatNumber(locale, data.downloads.newInstallerDownloadsInPeriod),
+                  installers: formatNumber(locale, installers ?? 0),
                   connectors: formatNumber(locale, data.downloads.connectorDownloads),
                   updaters: formatNumber(locale, data.downloads.updaterDownloads),
                   other: formatNumber(locale, data.downloads.otherDownloads),

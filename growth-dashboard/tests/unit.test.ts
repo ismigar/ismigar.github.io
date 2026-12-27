@@ -148,6 +148,16 @@ describe('release asset deltas', () => {
     expect(dashboard.downloads.byAsset.reduce((sum, bar) => sum + bar.value, 0)).toBe(8);
     expect(dashboard.journey[3]).toEqual({ id: 'downloads', value: 4 });
     expect(dashboard.timeline.map((point) => point.downloads)).toEqual([0, 4]);
+
+    const lifetime = buildDashboard([], [], assets, new Map(), [], [],
+      '2026-07-01', '2026-07-02', '2026-06-29', '2026-06-30', true);
+    expect(lifetime.journey[3].value).toBe(14);
+    expect(lifetime.downloads).toMatchObject({
+      byInstallerPlatform: [{label:'macOS', value:14}],
+      byVersion: [{label:'v1.0.0', value:31}],
+      connectorDownloads:6, updaterDownloads:9, otherDownloads:2,
+    });
+    expect(lifetime.timeline).toEqual(dashboard.timeline);
   });
 });
 

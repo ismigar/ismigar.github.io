@@ -231,7 +231,8 @@ async function dashboard(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const today = new Date().toISOString().slice(0, 10);
   const to = parseDate(url.searchParams.get('to'), today);
-  const from = parseDate(url.searchParams.get('from'), shiftDate(to, -29));
+  const allTime = url.searchParams.get('range') === 'all';
+  const from = allTime ? env.DASHBOARD_START_DATE : parseDate(url.searchParams.get('from'), shiftDate(to, -29));
   if (from > to) return json({ error: '`from` must not be after `to`' }, 400);
   const duration = daysBetween(from, to);
   const previousTo = shiftDate(from, -1);
@@ -302,6 +303,7 @@ async function dashboard(request: Request, env: Env): Promise<Response> {
       to,
       previousFrom,
       previousTo,
+      allTime,
     ) },
   );
 }
