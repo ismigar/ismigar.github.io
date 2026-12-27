@@ -90,6 +90,7 @@ export function buildDashboard(
   to: string,
   previousFrom: string,
   previousTo: string,
+  allTime = false,
 ): DashboardResponse {
   const assetDeltas = calculateAssetDeltas(assets);
   const currentAssets = assetDeltas.filter((row) => row.period_date >= from && row.period_date <= to);
@@ -110,7 +111,8 @@ export function buildDashboard(
     (sum, row) => sum + row.download_count,
     0,
   );
-  const periodAssets = currentAssets.map(row => ({...row, download_count: row.delta}));
+  // Initial counts belong to the lifetime total, but have no known download date.
+  const periodAssets = allTime ? latestAssets : currentAssets.map(row => ({...row, download_count: row.delta}));
   const downloadsForKind = (kind: ReleaseAssetKind) =>
     periodAssets
       .filter((row) => classifyReleaseAsset(row.asset_name) === kind)
@@ -175,7 +177,7 @@ export function buildDashboard(
     },
     {
       id: 'downloads',
-      value: newInstallerDownloadsInPeriod,
+      value: allTime ? installerDownloads : newInstallerDownloadsInPeriod,
     },
   ];
 

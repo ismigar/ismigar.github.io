@@ -110,7 +110,8 @@ respectively.
   connectors, updater metadata, and other release artifacts.
 - The daily download series and headline use installer deltas in the selected UTC period.
   Platform bars use the same deltas. Version and file bars include all asset types.
-  The separately labelled lifetime count includes the initial baseline.
+  Selecting All uses the latest counter per asset for the headline and all breakdowns.
+  Initial counts are included in lifetime totals and shown separately as undated in the chart.
 - GitHub traffic is snapshotted because the upstream window is fourteen days.
 - The first observed release counter is a baseline, not a new download.
 - No IP address or full user agent is stored.

@@ -196,3 +196,23 @@ test('uses the requested UTC window for downloads and activity', async ({page}) 
   await page.locator('.metric-tabs button').getByText('14 d').click();
   await expect(page.locator('.chart-caption strong')).toHaveText(/ · 42$/);
 });
+
+test('All includes initial counters even without a single dated increase', async ({page}) => {
+  await page.route('**/api/dashboard?**', route => {
+    const all = new URL(route.request().url()).searchParams.get('range') === 'all';
+    return route.fulfill({json: {
+      ...demoData,
+      downloads: {...demoData.downloads, installerDownloads:17, newInstallerDownloadsInPeriod:0},
+      journey: [{id:'downloads', value:all ? 17 : 0}],
+      timeline: demoData.timeline.map(p => ({...p, downloads:0})),
+    }});
+  });
+  await page.goto('/');
+  await page.getByRole('button',{name:'Tot',exact:true}).click();
+  await expect(page.locator('.hero-stat strong')).toHaveText('17');
+  await expect(page.locator('.funnel-meta strong')).toHaveText('17');
+  await expect(page.locator('.downloads-panel')).toContainText('17 instal·ladors');
+  await expect(page.locator('.timeline-panel')).toContainText('17 en total · 0 amb data · 17 sense data');
+  await page.getByRole('button',{name:'7 dies'}).click();
+  await expect(page.locator('.hero-stat strong')).toHaveText('0');
+});
