@@ -549,9 +549,10 @@ function AlternativeToPanel({
       {data.alternativeToDate === null || (data.alternativeToDate === undefined && isTraca && !data.sources.some((source) => source.id === 'alternativeto' && source.lastSuccessAt) && !data.alternativeTo.likes)
         ? <EmptyState label={translate(locale, 'alternative.noSnapshot')} /> : <>
       <div className="rating">
-        <strong>{data.alternativeTo.rating ? formatNumber(locale, data.alternativeTo.rating, 1) : '—'}</strong>
+        <strong>{data.alternativeTo.rating
+          ? translate(locale, 'alternative.rating', { rating: formatNumber(locale, data.alternativeTo.rating, 1) })
+          : '—'}</strong>
         <div>
-          {data.alternativeTo.rating > 0 && <span className="stars" aria-label={translate(locale, 'alternative.rating', { rating: data.alternativeTo.rating })}>★★★★★</span>}
           <small>{translate(locale, 'alternative.reviews', { count: formatNumber(locale, data.alternativeTo.reviews) })}</small>
         </div>
       </div>
@@ -948,7 +949,7 @@ export default function App() {
       </main>
 
       <footer>
-        <span>{productName} Growth Intelligence</span>
+        <span>{productName} · {translate(locale, 'top.subtitle')}</span>
         <span>
           {translate(locale, 'footer.updated', {
             date: new Intl.DateTimeFormat(localeTags[locale], { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(data?.generatedAt ?? Date.now())),
