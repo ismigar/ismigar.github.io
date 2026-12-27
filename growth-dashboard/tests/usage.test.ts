@@ -1,7 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import worker from '../worker';
+import worker, { assetChangesSql } from '../worker';
+import { buildDashboard } from '../worker/metrics';
 import { usage, prune } from '../worker/usage';
 
 function database() {
@@ -84,4 +85,24 @@ test('counts website navigations separately and ignores prefetch and arbitrary r
   }
   expect(t.sql.prepare('SELECT value FROM metric_snapshots').all()).toEqual([{value:2}]);
   expect(g.sql.prepare('SELECT value FROM metric_snapshots').all()).toEqual([]);
+});
+
+
+test('compressed readings retain totals, dates, renames and counter resets', () => {
+  const {sql} = database();
+  sql.exec(readFileSync('migrations/0001_initial.sql','utf8'));
+  const insert = sql.prepare('INSERT INTO release_asset_snapshots VALUES (1, ?, ?, ?, ?, ?)');
+  const dates = [10,10,12,12,1,3,3,42].map((count,index) => {
+    const day = '2026-01-0'+(index+1);
+    insert.run(index<6?'v1':'v2',index<3?'a.exe':'b.exe',day+'T12:00:00Z',day,count);
+    return day;
+  }).slice(0,7);
+  const raw = sql.prepare('SELECT * FROM release_asset_snapshots WHERE period_date <= ?').all(dates[6]);
+  const compressed = sql.prepare(assetChangesSql).all(dates[6]);
+  expect(compressed.length).toBeLessThan(raw.length);
+  for (const all of [true,false]) {
+    const report = (rows:typeof raw, observed:string[]) => buildDashboard([],[],rows as never[],new Map(),[],[],
+      dates[0],dates[6],'2025-12-25','2025-12-31',all,observed);
+    expect(report(compressed,dates)).toEqual({...report(raw,[]), generatedAt:expect.any(String)});
+  }
 });

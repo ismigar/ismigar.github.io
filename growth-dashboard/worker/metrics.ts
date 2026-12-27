@@ -91,6 +91,7 @@ export function buildDashboard(
   previousFrom: string,
   previousTo: string,
   allTime = false,
+  assetDates: string[] = [],
 ): DashboardResponse {
   const assetDeltas = calculateAssetDeltas(assets);
   const currentAssets = assetDeltas.filter((row) => row.period_date >= from && row.period_date <= to);
@@ -130,7 +131,7 @@ export function buildDashboard(
   const downloadIntentClicks = sumMetric(currentRows, 'download_intents');
   const installerLinkClicks = sumMetric(currentRows, 'installer_link_clicks');
 
-  const dates = new Set<string>();
+  const dates = new Set<string>(assetDates);
   currentRows.forEach((row) => { if (row.period_date >= from) dates.add(row.period_date); });
   currentAssets.forEach((row) => dates.add(row.period_date));
   redirectsByDate.forEach((_value, date) => dates.add(date));
