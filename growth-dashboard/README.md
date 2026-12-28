@@ -148,7 +148,10 @@ baseline for subsequent daily changes.
 
 Deploy with a D1 database named `tracacad-growth`. Add it to the Worker
 configuration as `TRACACAD_DB`, then apply the migrations before deploying.
-The Traca CAD synchronization runs at minute 5 every six hours. Run
+Traca CAD syncs at minute 5 every six hours. Both projects also sync GitHub at
+23:59 UTC each day. This narrows the interval across midnight. A download
+between the last reading and midnight can still appear in the next day’s count.
+Run
 `npm run build:tracacad-pages` to regenerate the Pages shell after UI changes.
 
 AlternativeTo snapshots can be entered manually. To measure outbound

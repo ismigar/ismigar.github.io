@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import worker, { assetChangesSql } from '../worker';
 import { buildDashboard } from '../worker/metrics';
 import { usage, prune } from '../worker/usage';
@@ -8,7 +8,9 @@ import { usage, prune } from '../worker/usage';
 function database() {
   const sql = new DatabaseSync(':memory:');
   sql.exec(readFileSync('migrations/0003_usage.sql','utf8'));
-  const db = { prepare(query: string) {
+  const db = {
+    batch: (statements: D1PreparedStatement[]) => Promise.all(statements.map(stmt => stmt.run())),
+    prepare(query: string) {
     const stmt = sql.prepare(query);
     let params: string[] = [];
     return {
@@ -134,4 +136,37 @@ test('initial counts require a complete interval and are never added twice', () 
   expect(partial.downloads.installerIntervals[0]).toMatchObject({count:7,included:false});
   expect(report('2026-03-03').downloads.installerIntervals).toEqual([]);
   expect(report('2026-03-01',true).journey[3].value).toBe(17);
+});
+
+test('the closing GitHub sync records both projects under the capture day across midnight', async () => {
+  const gnosi = database(), traca = database();
+  for (const {sql} of [gnosi, traca]) {
+    sql.exec(readFileSync('migrations/0001_initial.sql','utf8'));
+    sql.exec(readFileSync('migrations/0004_asset_history.sql','utf8'));
+  }
+  const env = { DB:gnosi.db, TRACACAD_DB:traca.db, GITHUB_OWNER:'owner', GITHUB_REPO:'Gnosi' };
+  const jobs: Promise<unknown>[] = [];
+  const ctx = { waitUntil: (job:Promise<unknown>) => jobs.push(job) };
+  vi.useFakeTimers({now:new Date('2026-03-31T23:59:55Z')});
+  try {
+    vi.stubGlobal('fetch', async (url:string) => {
+      const project = new URL(url).pathname.split('/')[3];
+      if (url.includes('/releases?')) return Response.json([{tag_name:'v1', assets:[{
+        id:1, name:project+'.exe', download_count:2, created_at:'2026-03-31T18:00:00Z',
+      }]}]);
+      if (url.includes('?')) return Response.json([]);
+      return Response.json({stargazers_count:0,forks_count:0});
+    });
+    const run = worker.scheduled({cron:'59 23 * * *'} as ScheduledController,env as never,ctx as never);
+    vi.setSystemTime(new Date('2026-04-01T00:00:02Z'));
+    await run;
+    await Promise.all(jobs);
+    for (const [project, instance] of [['Gnosi',gnosi],['TracaCAD',traca]] as const) {
+      expect(instance.sql.prepare('SELECT asset_name, period_date FROM release_asset_snapshots').all())
+        .toEqual([{asset_name:project+'.exe',period_date:'2026-03-31'}]);
+    }
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
 });
