@@ -111,10 +111,18 @@ respectively.
 - The daily download series and headline use installer deltas in the selected UTC period.
   Platform bars use the same deltas. Version and file bars include all asset types.
   Selecting All uses the latest counter per asset for the headline and all breakdowns.
-  Initial counts are included in lifetime totals and shown separately as undated in the chart.
+  Each initial count covers the UTC interval from GitHub asset creation to first observation.
+  Include it when the whole interval falls within the selection. Only single-day intervals
+  enter the daily chart. Overlapping intervals appear as possible additional downloads.
+  A missing creation date contributes to All only. Match by asset ID, even after reuploads.
 - GitHub traffic is snapshotted because the upstream window is fourteen days.
-- The first observed release counter is a baseline, not a new download.
+- Later readings use positive changes from the previous observation.
 - No IP address or full user agent is stored.
+
+Apply 0004 to both databases before updating the Worker. It indexes changed readings
+and observation days without deleting any snapshots. GitHub sync stores the original
+creation timestamps in release_asset_origins and can populate historical IDs still
+available from the releases API.
 
 ## Response compatibility
 
@@ -156,7 +164,7 @@ tracacad-growth with Wrangler D1 migrations. Keep both database bindings, the
 USAGE_LIMIT binding and the existing six-hour cron. Build all three Pages shells
 (build:github-pages, build:gnosi-pages, build:tracacad-pages). Release desktop
 clients after the API. An older Worker shows an unavailable state in the new UI.
-No historical downloads are backfilled.
+Download counts never contribute to voluntary activity.
 
 POST /api/usage/{gnosi,tracacad} accepts only JSON with a random installation UUID
 (id), platform (macos/windows/linux), version and kind (start/active/update).

@@ -217,3 +217,26 @@ test('All includes initial counters even without a single dated increase', async
   await page.getByRole('button',{name:'7 dies'}).click();
   await expect(page.locator('.hero-stat strong')).toHaveText('0');
 });
+
+test('distinguishes known days, complete intervals and uncertain overlap', async ({page}) => {
+  await page.route('**/api/dashboard?**', route => {
+    const params = new URL(route.request().url()).searchParams;
+    const end = Date.parse(params.get('to')!);
+    const date = (age:number) => new Date(end-age*86400000).toISOString().slice(0,10);
+    const included = params.get('from')! <= date(7);
+    return route.fulfill({json: {...demoData,
+      downloads: {...demoData.downloads, newInstallerDownloadsInPeriod:included ? 12 : 4,
+        installerIntervals:[{from:date(7),to:date(6),count:8,included}]},
+      timeline:[{date:date(6),downloads:4}],
+    }});
+  });
+  await page.goto('/');
+  await expect(page.locator('.hero-stat strong')).toHaveText('12');
+  await expect(page.locator('.timeline-panel')).toContainText('12 en total · 4 amb dia conegut · 8 amb interval');
+  await page.getByRole('button',{name:'7 dies'}).click();
+  await expect(page.locator('.hero-stat strong')).toHaveText('4');
+  await expect(page.locator('.hero-stat')).toContainText('Fins a 8 més');
+  await page.locator('.download-intervals summary').click();
+  await expect(page.locator('.download-intervals li')).toContainText('Fora del recompte');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

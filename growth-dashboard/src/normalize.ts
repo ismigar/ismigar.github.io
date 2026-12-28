@@ -119,6 +119,10 @@ export function normalizeDashboardData(value: unknown): DashboardData {
       'downloads',
     ]),
     downloads: {
+      installerIntervals: Array.isArray(downloads.installerIntervals) ? downloads.installerIntervals.map(item => {
+        const row = asRecord(item);
+        return {from: asString(row.from), to: asString(row.to), count: asNumber(row.count), included: row.included === true};
+      }) : [],
       totalAssetDownloads: asNumber(downloads.totalAssetDownloads),
       newAssetDownloadsInPeriod: asNumber(downloads.newAssetDownloadsInPeriod),
       installerDownloads: asNumber(downloads.installerDownloads),

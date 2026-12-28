@@ -38,6 +38,7 @@ export interface DashboardData {
   timeline: TimelinePoint[];
   comparison: Record<string, number>;
   downloads: {
+    installerIntervals?: Array<{from: string; to: string; count: number; included: boolean}>;
     totalAssetDownloads: number;
     newAssetDownloadsInPeriod: number;
     installerDownloads: number;
