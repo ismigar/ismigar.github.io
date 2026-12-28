@@ -212,7 +212,8 @@ export async function syncGitHub(env: Env): Promise<void> {
       ? closedDurations[Math.floor(closedDurations.length / 2)]
       : 0;
 
-    const currentDate = today();
+    // A GitHub request can finish after midnight. Keep the UTC day of its capture.
+    const currentDate = capturedAt.slice(0, 10);
     const statements: D1PreparedStatement[] = [];
     function addMetric(metric: string, value: number, date: string, dimension = '') {
       statements.push(metricStatement(env, 'github', metric, value, date, dimension, capturedAt));

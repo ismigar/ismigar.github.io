@@ -582,7 +582,9 @@ export default {
       context.waitUntil(prune(env.DB));
       if (env.TRACACAD_DB) context.waitUntil(prune(env.TRACACAD_DB));
     }
-    if (controller.cron === '5 */6 * * *') {
+    const closing = controller.cron === '59 23 * * *';
+    if (closing || controller.cron === '5 */6 * * *') {
+      if (closing) context.waitUntil(syncGitHub(env));
       const traca = tracaCadEnvironment(env);
       if (traca) context.waitUntil(syncGitHub(traca));
       return;
